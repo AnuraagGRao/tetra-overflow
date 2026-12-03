@@ -244,12 +244,24 @@ export default function Season4MapPage() {
   const [mapZoom, setMapZoom] = useState(1.0)
   const [userPan, setUserPan] = useState({ x: 0, y: 0 })
   useEffect(() => {
-    if (!user) return
-    getStoryProgress(user.uid).then(p => {
-      setProgress(p || {})
+    let isCurrent = true
+    if (!user?.uid) {
+      setProgress({})
       setLoading(false)
-    })
-  }, [user])
+      return () => { isCurrent = false }
+    }
+
+    setLoading(true)
+    getStoryProgress(user.uid)
+      .then(p => { if (isCurrent) setProgress(p || {}) })
+      .catch(err => {
+        console.error('Failed to load Season 4 progress:', err)
+        if (isCurrent) setProgress({})
+      })
+      .finally(() => { if (isCurrent) setLoading(false) })
+
+    return () => { isCurrent = false }
+  }, [user?.uid])
 
   const s4Unlocked = useMemo(() => isS4Unlocked(progress), [progress])
   const s4Complete = useMemo(() => isS4Complete(progress), [progress])

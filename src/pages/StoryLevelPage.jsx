@@ -301,14 +301,14 @@ export default function StoryLevelPage() {
 
   // ── Custom Tick for Secret Endings ─────────────────────────────────────────
   const handleCustomTick = useCallback(
-    ({ engine }) => {
+    ({ engine: eng }) => {
       if (isFinalConvergence) {
-        const lines = engine.lines - (game?.levelStartLinesRef?.current ?? 0)
+        const lines = eng.lines
         if (lines >= 40 && !glitchActive) setGlitchActive(true)
         if (lines >= 50 && !finalReadyToTopOut) setFinalReadyToTopOut(true)
       }
     },
-    [isFinalConvergence, glitchActive, finalReadyToTopOut] // eslint-disable-line
+    [isFinalConvergence, glitchActive, finalReadyToTopOut]
   )
 
   // ── Headless Tetris Game Hook ──────────────────────────────────────────────
@@ -393,8 +393,7 @@ export default function StoryLevelPage() {
       const gm = nextFound?.level?.gravityMult ?? 1.0
       const gravFactor = easyMode ? 0.6 : 1.0
       levelStartScoreRef.current = engine.score
-      game.levelStartLinesRef.current = engine.lines
-      game.resetGame({ gravityMult: gm * gravFactor, linesOffset: engine.lines })
+      resetGame({ gravityMult: gm * gravFactor })
       setCurrentChapterId(next.chapterId)
       setCurrentLevelId(next.levelId)
       setPhase(PHASE.GAME)

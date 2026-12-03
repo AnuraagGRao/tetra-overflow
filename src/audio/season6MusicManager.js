@@ -176,7 +176,7 @@ export class Season6MusicManager {
 
   stop() {
     this._playing = false
-    for (const [idx, source] of this._sources.entries()) {
+    for (const source of this._sources.values()) {
       try { source.stop() } catch {}
     }
     this._sources.clear()

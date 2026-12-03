@@ -237,6 +237,55 @@ html { scroll-behavior: smooth; }
   margin-bottom: 0.3rem;
 }
 
+.classic-level-selector {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  color: #3cbcfc;
+  font: 700 0.62rem/1 monospace;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.classic-level-selector select {
+  appearance: none;
+  border: 2px solid #0058f8;
+  border-radius: 0;
+  background: #000;
+  color: #fff;
+  padding: 0.25rem 0.4rem;
+  font: 800 0.78rem/1 monospace;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.classic-mobile-hud {
+  background: #000;
+  border-bottom: 2px solid #0058f8;
+  color: #fff;
+}
+
+.classic-mobile-hud .mobile-hud-center {
+  gap: 0.3rem;
+  padding-inline: 0.35rem;
+}
+
+.classic-mobile-hud .mobile-stat .l {
+  color: #3cbcfc;
+  font-family: monospace;
+}
+
+.classic-mobile-hud .mobile-stat .v {
+  font-family: monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.classic-mobile-hud .mobile-hud-next {
+  border-left: 2px solid #0058f8;
+  min-width: 62px;
+}
+
 .stat-item {
   display: flex;
   flex-direction: column;

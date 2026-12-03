@@ -324,6 +324,23 @@ export const getStoryProgress = async (uid) => {
   return snap.exists() ? snap.data() : {}
 }
 
+export const saveZenithProgress = async (uid, { floor = 1, score = 0, lines = 0 } = {}) => {
+  const ref = doc(db, 'story', uid)
+  const snap = await getDoc(ref)
+  const existing = snap.exists() ? snap.data() : {}
+  const highestFloor = Math.max(Number(existing.s6_highest_floor || 0), Number(floor || 1))
+  const bestScore = Math.max(Number(existing.s6_best_score || 0), Number(score || 0))
+  const completed = Boolean(existing.s6_completed) || highestFloor >= 10
+
+  await setDoc(ref, {
+    s6_highest_floor: highestFloor,
+    s6_best_score: bestScore,
+    s6_completed: completed,
+    s6_last_lines: Math.max(0, Number(lines || 0)),
+    lastUpdated: serverTimestamp(),
+  }, { merge: true })
+}
+
 // ─── Multiplayer lobbies ──────────────────────────────────────────────────────
 const genCode = () =>
   Math.random().toString(36).substring(2, 8).toUpperCase().replace(/[0O]/g, 'X')

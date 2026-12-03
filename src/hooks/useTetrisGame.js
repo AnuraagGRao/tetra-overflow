@@ -259,21 +259,29 @@ export function useTetrisGame({
   )
 
   const handlePress = useCallback(
-    (button, isHeld) => {
+    (button, isHeld, holdOnly = false) => {
       const leftKey = mirrorControls ? 'right' : 'left'
       const rightKey = mirrorControls ? 'left' : 'right'
 
       if (button === 'left') {
-        actionRef.current[mirrorControls ? 'moveRight' : 'moveLeft'] = true
+        if (holdOnly) {
+          if (isHeld) heldRef.current[leftKey] = true
+          return
+        }
         if (isHeld) heldRef.current[leftKey] = true
+        else actionRef.current[mirrorControls ? 'moveRight' : 'moveLeft'] = true
         playMoveSFX(pieceTheme)
         emitSynesthesia(SYNESTHESIA_EVENT.MOVE, { intensity: 0.95, source: 'touch' })
         try { window.dispatchEvent(new Event('bg-beat')) } catch {}
         return
       }
       if (button === 'right') {
-        actionRef.current[mirrorControls ? 'moveLeft' : 'moveRight'] = true
+        if (holdOnly) {
+          if (isHeld) heldRef.current[rightKey] = true
+          return
+        }
         if (isHeld) heldRef.current[rightKey] = true
+        else actionRef.current[mirrorControls ? 'moveLeft' : 'moveRight'] = true
         playMoveSFX(pieceTheme)
         emitSynesthesia(SYNESTHESIA_EVENT.MOVE, { intensity: 0.95, source: 'touch' })
         try { window.dispatchEvent(new Event('bg-beat')) } catch {}

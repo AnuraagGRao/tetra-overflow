@@ -1,6 +1,6 @@
 import { createBag } from './randomBag'
 import { I_KICKS, JLSTZ_KICKS } from './srs'
-import { BOARD_HEIGHT, BOARD_WIDTH, PIECES } from './tetrominoes'
+import { BOARD_HEIGHT, BOARD_WIDTH, PIECES, PIECE_SEQUENCE } from './tetrominoes'
 
 // ── Particle Pool for reduced GC ──────────────────────────────────────────────
 const PARTICLE_POOL_SIZE = 500
@@ -277,9 +277,12 @@ export class TetrisEngine {
     this.touchMultiplier = typeof mult === 'number' && mult > 0 ? mult : DEFAULT_TOUCH_MULTIPLIER
   }
 
-  reset(mode = this.mode, purifyDifficulty = this.purifyDifficulty ?? 'normal') {
+  reset(mode = this.mode, purifyDifficulty = this.purifyDifficulty ?? 'normal', options = {}) {
     this.mode = mode
     this.purifyDifficulty = purifyDifficulty
+    this.classicStartLevel = mode === GAME_MODE.CLASSIC
+      ? Math.min(9, Math.max(0, Math.floor(Number(options?.startLevel) || 0)))
+      : 0
     if (mode === GAME_MODE.PURIFY) {
       this.board = createPurifyBoard(purifyDifficulty)
       this.infectedCols = []
@@ -299,11 +302,12 @@ export class TetrisEngine {
     }
     this.bag = createBag()
     this.queue = []
+    this.classicLastPieceIndex = -1
     this.hold = null
     this.canHold = true
     this.score = 0
     this.lines = 0
-    this.level = 1
+    this.level = mode === GAME_MODE.CLASSIC ? this.classicStartLevel : 1
     this.gameOver = false
     this.gameOverReason = null
     this.particles = []
@@ -369,7 +373,7 @@ export class TetrisEngine {
       left: { active: false, timer: 0, repeat: 0 },
       right: { active: false, timer: 0, repeat: 0 },
     }
-    while (this.queue.length < 5) this.fillQueue()
+    while (this.queue.length < (mode === GAME_MODE.CLASSIC ? 1 : 5)) this.fillQueue()
     this.current = this.nextPiece()
     this.lowestY = this.current.y
     if (collides(this.board, this.current, this.current.x, this.current.y)) {
@@ -383,6 +387,15 @@ export class TetrisEngine {
   }
 
   fillQueue() {
+    if (this.mode === GAME_MODE.CLASSIC) {
+      let roll = Math.floor(Math.random() * 8)
+      if (roll === 7 || roll === this.classicLastPieceIndex) {
+        roll = Math.floor(Math.random() * 7)
+      }
+      this.classicLastPieceIndex = roll
+      this.queue.push(PIECE_SEQUENCE[roll])
+      return
+    }
     if (!this.bag.length) this.bag = createBag()
     this.queue.push(this.bag.shift())
   }
@@ -412,7 +425,7 @@ export class TetrisEngine {
     const from = this.current.rotation
     const to = (from + direction + 4) % 4
     const rotated = rotateMatrix(this.current.matrix, direction)
-    const kicks = getKicks(this.current.type, from, to)
+    const kicks = this.mode === GAME_MODE.CLASSIC ? [[0, 0]] : getKicks(this.current.type, from, to)
     for (let i = 0; i < kicks.length; i += 1) {
       const [kickX, kickY] = kicks[i]
       const x = this.current.x + kickX
@@ -460,6 +473,7 @@ export class TetrisEngine {
 
   // 180° rotation using full TETR.IO SRS+ kick tables
   tryRotate180() {
+    if (this.mode === GAME_MODE.CLASSIC) return false
     const from = this.current.rotation
     const to = (from + 2) % 4
     const rotated = rotateMatrix(rotateMatrix(this.current.matrix, 1), 1)
@@ -482,16 +496,17 @@ export class TetrisEngine {
     return false
   }
 
-  softDrop() {
+  softDrop(manual = true) {
     if (!collides(this.board, this.current, this.current.x, this.current.y + 1)) {
       this.current.y += 1
-      this.score += 1
+      if (manual || this.mode !== GAME_MODE.CLASSIC) this.score += 1
       return true
     }
     return false
   }
 
   hardDrop() {
+    if (this.mode === GAME_MODE.CLASSIC) return false
     let dropped = 0
     while (!collides(this.board, this.current, this.current.x, this.current.y + 1)) {
       this.current.y += 1
@@ -517,7 +532,7 @@ export class TetrisEngine {
     // S and Z are excluded from allSpin — they can't achieve meaningful spins under SRS
     const ALL_SPIN_PIECES = new Set(['I', 'J', 'L'])
     let spinType = null
-    if (this.lastActionWasRotation) {
+    if (this.mode !== GAME_MODE.CLASSIC && this.lastActionWasRotation) {
       if (this.current.type === 'T') {
         spinType = checkTSpin(this.board, this.current)
       } else if (ALL_SPIN_PIECES.has(this.current.type)) {
@@ -528,7 +543,7 @@ export class TetrisEngine {
     // Snapshot board colors for particle generation
     const boardSnapshot = this.board.map((row) => [...row])
 
-    this.lockFlash = true
+    this.lockFlash = this.mode !== GAME_MODE.CLASSIC
     mergePiece(this.board, this.current)
     this.storyEncounterHooks?.afterMerge?.({ engine: this, board: this.board, piece: lockedPiece })
 
@@ -591,11 +606,21 @@ export class TetrisEngine {
 
       const prevB2B = this.backToBack
       if (this.mode === GAME_MODE.CLASSIC) {
-        // Authentic NES Tetris scoring & level progression (every 10 lines)
-        points = (NES_SCORE_BY_CLEAR[cleared] ?? 0) * this.level
+        // Authentic NES Tetris scoring & level progression.
+        points = (NES_SCORE_BY_CLEAR[cleared] ?? 0) * (this.level + 1)
         this.lines += cleared
         this.score += points
-        this.level = Math.min(30, Math.floor(this.lines / 10) + 1)
+        if (this.classicStartLevel === 0) {
+          this.level = Math.floor(this.lines / 10)
+        } else {
+          const transitionLines = Math.min(
+            this.classicStartLevel * 10 + 10,
+            Math.max(100, this.classicStartLevel * 10 - 50),
+          )
+          this.level = this.lines < transitionLines
+            ? this.classicStartLevel
+            : this.classicStartLevel + 1 + Math.floor((this.lines - transitionLines) / 10)
+        }
       } else if (this.mode !== GAME_MODE.PURIFY) {
         if (isSpecialClear && this.backToBack) {
           points = Math.floor(points * B2B_MULTIPLIER)
@@ -643,9 +668,16 @@ export class TetrisEngine {
       }
 
       // Combo
-      this.combo += 1
-      this.lastCombo = this.combo
-      if (this.mode !== GAME_MODE.PURIFY) {
+      if (this.mode === GAME_MODE.CLASSIC) {
+        this.combo = 0
+        this.lastCombo = 0
+        this.backToBack = false
+        this.b2bCount = 0
+      } else {
+        this.combo += 1
+        this.lastCombo = this.combo
+      }
+      if (this.mode !== GAME_MODE.PURIFY && this.mode !== GAME_MODE.CLASSIC) {
         this.score += 50 * this.combo * this.level
       }
 
@@ -659,7 +691,9 @@ export class TetrisEngine {
         this.gameOverReason = 'complete'
       }
 
-      if (this.zoneActive) {
+      if (this.mode === GAME_MODE.CLASSIC) {
+        this.zoneMeter = 0
+      } else if (this.zoneActive) {
         this.zoneLines += cleared
       } else {
         const fill = ZONE_FILL[Math.min(cleared, ZONE_FILL.length - 1)]
@@ -677,7 +711,7 @@ export class TetrisEngine {
       }
 
       const label = getSpinLabel(spinType, cleared, prevB2B && isSpecialClear)
-      if (label) {
+      if (label && this.mode !== GAME_MODE.CLASSIC) {
         const isBig = cleared >= 4 || (spinType === 'tSpin' && cleared >= 2) || (isSpecialClear && prevB2B)
         this.floatingTexts.push({
           text: label,
@@ -688,7 +722,7 @@ export class TetrisEngine {
           big: isBig,
         })
       }
-      if (isAllClear) {
+      if (isAllClear && this.mode !== GAME_MODE.CLASSIC) {
         this.floatingTexts.push({
           text: '✨ ALL CLEAR!',
           x: 1, y: 9,
@@ -698,8 +732,13 @@ export class TetrisEngine {
         this.shake = Math.max(this.shake, 14)
       }
 
-      this.lastClear = { spinType, lines: cleared, backToBack: prevB2B && isSpecialClear, isAllClear }
-      this.spawnEnhancedParticles(rows, boardSnapshot)
+      this.lastClear = {
+        spinType: this.mode === GAME_MODE.CLASSIC ? null : spinType,
+        lines: cleared,
+        backToBack: this.mode !== GAME_MODE.CLASSIC && prevB2B && isSpecialClear,
+        isAllClear: this.mode !== GAME_MODE.CLASSIC && isAllClear,
+      }
+      if (this.mode !== GAME_MODE.CLASSIC) this.spawnEnhancedParticles(rows, boardSnapshot)
 
       // Versus mode: compute outgoing garbage (supports garbage cancel)
       if (this.mode === GAME_MODE.VERSUS) {
@@ -826,6 +865,7 @@ export class TetrisEngine {
   }
 
   activateZone() {
+    if (this.mode === GAME_MODE.CLASSIC) return false
     if (this.zoneMeter < ZONE_MIN_METER || this.zoneActive || this.gameOver) return false
     this.zoneActive = true
     this.zoneDuration = zoneDurationFromMeter(this.zoneMeter)
@@ -951,7 +991,7 @@ export class TetrisEngine {
     // In Zone: gravity stops; manual drop only
     if (this.zoneActive) return 0
     if (this.mode === GAME_MODE.CLASSIC) {
-      const lvl = Math.min(29, Math.max(0, this.level - 1))
+      const lvl = Math.min(29, Math.max(0, this.level))
       const frames = NES_FRAMES_PER_DROP[lvl] ?? 1
       return 60 / frames
     }
@@ -1116,12 +1156,12 @@ export class TetrisEngine {
       this.hardDropLockout = Math.max(0, this.hardDropLockout - dt)
     }
 
-    if (actions.hold) this.holdPiece()
+    if (actions.hold && this.mode !== GAME_MODE.CLASSIC) this.holdPiece()
     if (actions.rotateCW) this.tryRotate(1)
     if (actions.rotateCCW) this.tryRotate(-1)
-    if (actions.rotate180) this.tryRotate180()
-    if (actions.activateZone) this.activateZone()
-    if (actions.hardDrop) {
+    if (actions.rotate180 && this.mode !== GAME_MODE.CLASSIC) this.tryRotate180()
+    if (actions.activateZone && this.mode !== GAME_MODE.CLASSIC) this.activateZone()
+    if (actions.hardDrop && this.mode !== GAME_MODE.CLASSIC) {
       if (this.hardDropLockout <= 0) {
         this.hardDrop()
         return
@@ -1151,16 +1191,18 @@ export class TetrisEngine {
       this.current.y = getGhostY(this.board, this.current)
     } else {
       const sdf = this.settings.sdf ?? SOFT_DROP_MULTIPLIER
-      const isInstantSdf = sdf >= 100 || sdf === 'Infinity'
+      const isInstantSdf = this.mode !== GAME_MODE.CLASSIC && (sdf >= 100 || sdf === 'Infinity')
       if (held.softDrop && isInstantSdf) {
         this.current.y = getGhostY(this.board, this.current)
       } else {
-        const dropMult = held.softDrop ? sdf : 1
+        const dropMult = this.mode === GAME_MODE.CLASSIC
+          ? (held.softDrop ? 30 / this.getGravity() : 1)
+          : (held.softDrop ? sdf : 1)
         this.gravityTimer += (dt / 1000) * (this.zoneActive && held.softDrop
           ? dropMult
           : this.getGravity() * dropMult)
         while (this.gravityTimer >= 1) {
-          if (!this.softDrop()) break
+          if (!this.softDrop(held.softDrop)) break
           this.gravityTimer -= 1
         }
       }
@@ -1185,9 +1227,16 @@ export class TetrisEngine {
       this.lockTimer = 0
     }
 
-    this.shake = this.shake > 0.5 ? this.shake * 0.85 : 0
-    this.updateParticles(dt)
-    this.updateFloatingTexts(dt)
+    if (this.mode !== GAME_MODE.CLASSIC) {
+      this.shake = this.shake > 0.5 ? this.shake * 0.85 : 0
+      this.updateParticles(dt)
+      this.updateFloatingTexts(dt)
+    } else {
+      this.shake = 0
+      this.particles = []
+      this.floatingTexts = []
+      this.lockFlash = false
+    }
   }
 
   pause()  { if (!this.gameOver) this.paused = true }

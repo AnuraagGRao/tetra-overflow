@@ -159,8 +159,8 @@ export default function SettingsPage({ config, onConfig, onClose, onClearCache }
             </div>
             <div className="touch-ctrl-card">
               <span className="touch-ctrl-icon">←→</span>
-              <span className="touch-ctrl-action">Swipe ← →</span>
-              <span className="touch-ctrl-desc">Move</span>
+              <span className="touch-ctrl-action">Move 1 grid</span>
+              <span className="touch-ctrl-desc">(hold ~1.2s to slide)</span>
             </div>
             <div className="touch-ctrl-card">
               <span className="touch-ctrl-icon">↑</span>

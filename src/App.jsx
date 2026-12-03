@@ -24,7 +24,7 @@ if (typeof window !== 'undefined') {
 }
 import { logger } from './utils/logger'
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import pauseIconUrl from './icons/pause-button.png'
 import playIconUrl from './icons/play-button.png'
 import restartIconUrl from './icons/restart-refresh-button.png'
@@ -1155,12 +1155,17 @@ export default function App({ defaultMode = null } = {}) {
   }, [])
   const { setTheme, theme, bgTheme } = useTheme()
   const { user } = useAuth()
-  const engine  = useMemo(() => new TetrisEngine(), [])
+  const [engine] = useState(() => {
+    const instance = new TetrisEngine()
+    if (defaultMode) instance.reset(defaultMode, 'easy', { startLevel: 0 })
+    return instance
+  })
 
   const [isLoading, setIsLoading] = useState(true)
   const [state,  setState]  = useState(() => engine.getState())
   const [config, setConfig] = useState(loadConfig)
   const [gameMode, setGameMode]   = useState(defaultMode || GAME_MODE.NORMAL)
+  const [classicStartLevel, setClassicStartLevel] = useState(0)
   const [musicOn, setMusicOn]     = useState(false)
   const [nowPlaying, setNowPlaying] = useState('—')
   const [coinDelta, setCoinDelta] = useState(0)
@@ -1203,7 +1208,8 @@ export default function App({ defaultMode = null } = {}) {
   const gameModeRef = useRef(defaultMode || GAME_MODE.NORMAL)
 
   useEffect(() => {
-    if (defaultMode && defaultMode !== gameModeRef.current) {
+    if (defaultMode) _currentGameMode = defaultMode
+    if (defaultMode && (defaultMode !== gameModeRef.current || engine.mode !== defaultMode)) {
       startGame(defaultMode)
     }
   }, [defaultMode])
@@ -1515,11 +1521,11 @@ export default function App({ defaultMode = null } = {}) {
   }
 
   // ─── Start game ────────────────────────────────────────────────────────────
-  const startGame = (mode) => {
+  const startGame = (mode, startLevel = classicStartLevel) => {
     getAudioCtx()
     _currentGameMode = mode
     setGameMode(mode); gameModeRef.current = mode
-    engine.reset(mode, 'easy')
+    engine.reset(mode, 'easy', { startLevel: mode === GAME_MODE.CLASSIC ? startLevel : 0 })
     
     // Check if S3 is complete and enable infinite zone if it is
     if (user) {
@@ -1540,7 +1546,7 @@ export default function App({ defaultMode = null } = {}) {
     setState(engine.getState())
     setCoinDelta(0)
     prevGameOverRef.current = false
-    prevLevelRef.current = 1; prevBackToBackRef.current = false; prevZoneMeterRef.current = 0; prevZoneActiveRef.current = false
+    prevLevelRef.current = engine.level; prevBackToBackRef.current = false; prevZoneMeterRef.current = 0; prevZoneActiveRef.current = false
     sessionTSpinsRef.current = 0
     sessionILinesRef.current = 0
     sessionPiecesPlacedRef.current = 0
@@ -1725,23 +1731,23 @@ export default function App({ defaultMode = null } = {}) {
         if (isAllClear) {
           if (sfxOn) playAllClearSFX(theme)
           doVibrate([30, 10, 30, 10, 30, 10, 80])
-          spawnPopup('✨ ALL CLEAR!', '#facc15')
+          if (ns.mode !== GAME_MODE.CLASSIC) spawnPopup('✨ ALL CLEAR!', '#facc15')
           playedClearCue = true
         } else if (spinType === 'tSpin' || spinType === 'allSpin') {
           if (sfxOn) playTSpinSFX(theme)
           doVibrate([20, 15, 40])
           const TSPIN_LABELS = { 0: 'T-SPIN', 1: 'T-SPIN SINGLE', 2: 'T-SPIN DOUBLE', 3: 'T-SPIN TRIPLE' }
-          spawnPopup(`🌀 ${TSPIN_LABELS[lines] || 'T-SPIN TRIPLE'}`, '#a855f7')
+          if (ns.mode !== GAME_MODE.CLASSIC) spawnPopup(`🌀 ${TSPIN_LABELS[lines] || 'T-SPIN TRIPLE'}`, '#a855f7')
           playedClearCue = true
         } else if (spinType === 'tSpinMini') {
           if (sfxOn) playTSpinSFX(theme)
           doVibrate([20, 15, 40])
-          spawnPopup('🌀 T-SPIN MINI', '#c084fc')
+          if (ns.mode !== GAME_MODE.CLASSIC) spawnPopup('🌀 T-SPIN MINI', '#c084fc')
           playedClearCue = true
         } else if (lines === 4) {
           if (sfxOn) playTetrisSFX(theme)
           doVibrate([30, 10, 30, 10, 30, 10, 80])
-          spawnPopup('🟦 TETRIS!', '#00d4ff')
+          if (ns.mode !== GAME_MODE.CLASSIC) spawnPopup('🟦 TETRIS!', '#00d4ff')
           playedClearCue = true
         } else if (lines > 0) {
           if (sfxOn) playLineClearSFX(theme)
@@ -1778,7 +1784,7 @@ export default function App({ defaultMode = null } = {}) {
           } catch {}
         }
       }
-      if (ns.lastCombo > 1) spawnPopup(`✕${ns.lastCombo} COMBO`, '#f59e0b')
+      if (ns.lastCombo > 1 && ns.mode !== GAME_MODE.CLASSIC) spawnPopup(`✕${ns.lastCombo} COMBO`, '#f59e0b')
       if (ns.lastCombo > 0 && sfxOn && ns.mode !== GAME_MODE.CLASSIC) playComboSFX(ns.lastCombo, theme)
       if (ns.pieceLocked) sessionPiecesPlacedRef.current += 1
       if (ns.pieceHeld) sessionHoldUsesRef.current += 1
@@ -1902,6 +1908,8 @@ export default function App({ defaultMode = null } = {}) {
         if (b.held === 'softDrop') emitSynesthesia(SYNESTHESIA_EVENT.SOFT_DROP, { intensity: 0.82, source: 'keyboard' })
       }
       if (b.action) {
+        if (gameModeRef.current === GAME_MODE.CLASSIC &&
+          ['hardDrop', 'hold', 'rotate180', 'activateZone'].includes(b.action)) return
         if (countdownActiveRef.current && b.action !== 'pause') return
         if (b.action === 'hardDrop') {
           const now = performance.now()
@@ -1933,6 +1941,8 @@ export default function App({ defaultMode = null } = {}) {
 
   // ─── Touch/button helpers ──────────────────────────────────────────────────
   const triggerAction = (action) => {
+    if (gameModeRef.current === GAME_MODE.CLASSIC &&
+      ['hardDrop', 'hold', 'rotate180', 'activateZone'].includes(action)) return
     if (countdownActiveRef.current) return
     actionRef.current[action] = true
     const sfxOn = configRef.current.sfxEnabled
@@ -1960,14 +1970,12 @@ export default function App({ defaultMode = null } = {}) {
     const bgBeat = () => { try { window.dispatchEvent(new Event('bg-beat')) } catch {} }
     if (hold) {
       if (key === 'left') {
-        actionRef.current.moveLeft = true
         heldRef.current.left = true
         emitSynesthesia(SYNESTHESIA_EVENT.MOVE, { intensity: 0.95, source: 'touch' })
         if (sfxOn) playMoveSFX(theme)
         bgBeat()
         if (hapticOn) navigator.vibrate?.(20)
       } else if (key === 'right') {
-        actionRef.current.moveRight = true
         heldRef.current.right = true
         emitSynesthesia(SYNESTHESIA_EVENT.MOVE, { intensity: 0.95, source: 'touch' })
         if (sfxOn) playMoveSFX(theme)
@@ -1998,15 +2006,28 @@ export default function App({ defaultMode = null } = {}) {
       emitSynesthesia(SYNESTHESIA_EVENT.SOFT_DROP, { intensity: 0.95, source: 'drag' })
       if (sfxOn) playSwipeSFX('down', theme); try { window.dispatchEvent(new Event('bg-beat')) } catch {}
     } else if (dir === 'up') {
+      if (gameModeRef.current === GAME_MODE.CLASSIC) return
       if (sfxOn) playSwipeSFX('up', theme); try { window.dispatchEvent(new Event('bg-beat')) } catch {}
       triggerAction('hold')
     }
+  }
+  const handleSwipeStep = (dir) => {
+    const act = dir === 'left' ? 'moveLeft' : 'moveRight'
+    actionRef.current[act] = (actionRef.current[act] || 0) + 1
+    const sfxOn = configRef.current.sfxEnabled
+    emitSynesthesia(SYNESTHESIA_EVENT.MOVE, { intensity: 1.05, source: 'drag' })
+    if (sfxOn) playSwipeSFX(dir, theme)
+    try { window.dispatchEvent(new Event('bg-beat')) } catch {}
+  }
+  const handleSwipeHold = (dir) => {
+    heldRef.current[dir] = true
   }
   const handleDragEnd = (dir) => {
     if (dir === 'left' || dir === 'right') heldRef.current[dir] = false
     else if (dir === 'down') heldRef.current.softDrop = false
   }
   const handleHardDrop = () => {
+    if (gameModeRef.current === GAME_MODE.CLASSIC) return
     if (!countdownActiveRef.current) {
       const now = performance.now()
       if (now - lastHardDropTimeRef.current < 110) return
@@ -2019,6 +2040,7 @@ export default function App({ defaultMode = null } = {}) {
     }
   }
   const handleZoneActivate = () => {
+    if (gameModeRef.current === GAME_MODE.CLASSIC) return
     actionRef.current.activateZone = true
     if (configRef.current.sfxEnabled) playZoneActivateSFX()
     if (configRef.current.hapticEnabled) navigator.vibrate?.([30, 15, 50])
@@ -2105,6 +2127,11 @@ export default function App({ defaultMode = null } = {}) {
                   if (musicOnRef.current) musicManager?.resume()
                 }
               } else if (!countdownActiveRef.current) {
+                if (gameModeRef.current === GAME_MODE.CLASSIC &&
+                  ['hardDrop', 'hold', 'rotate180', 'activateZone'].includes(action)) {
+                  prev[bi] = pressed
+                  continue
+                }
                 if (action === 'hardDrop') {
                   const now = performance.now()
                   if (now - lastHardDropTimeRef.current < 110) return
@@ -2423,6 +2450,25 @@ export default function App({ defaultMode = null } = {}) {
     </>
   )
 
+  const classicLevelSelector = (
+    <label className="classic-level-selector">
+      <span>START LV</span>
+      <select
+        value={classicStartLevel}
+        aria-label="Classic starting level"
+        onChange={(event) => {
+          const nextLevel = Number(event.target.value)
+          setClassicStartLevel(nextLevel)
+          startGame(GAME_MODE.CLASSIC, nextLevel)
+        }}
+      >
+        {Array.from({ length: 10 }, (_, level) => (
+          <option key={level} value={level}>{String(level).padStart(2, '0')}</option>
+        ))}
+      </select>
+    </label>
+  )
+
   // ─── Left flank (desktop) — Stats only ──────────────────────────────────────
   const leftFlank = (
     <div className="flank flank-left">
@@ -2431,9 +2477,12 @@ export default function App({ defaultMode = null } = {}) {
           <span className="label">Score</span>
           <span className="value small">{state.score.toLocaleString()}</span>
         </div>
+        {isClassic && (
+          <div className="high-score-line">Best: {highScores[state.mode]?.toLocaleString() ?? '—'}</div>
+        )}
         <div className="stat-item">
           <span className="label">Level</span>
-          <span className="value">{state.level}</span>
+          <span className="value">{isClassic ? String(state.level).padStart(2, '0') : state.level}</span>
         </div>
         <div className="stat-item">
           <span className="label">Lines</span>
@@ -2447,7 +2496,7 @@ export default function App({ defaultMode = null } = {}) {
             ⏱ {fmt(state.blitzTimer)}
           </div>
         )}
-        {highScores[state.mode] != null && (
+        {!isClassic && highScores[state.mode] != null && (
           <div className="high-score-line">Best: {highScores[state.mode].toLocaleString()}</div>
         )}
 
@@ -2464,12 +2513,12 @@ export default function App({ defaultMode = null } = {}) {
         )}
       </div>
 
-      {state.combo > 1 && (
+      {!isClassic && state.combo > 1 && (
         <div style={{ fontSize: '0.85rem', fontWeight: 800, color: 'var(--c-warn)', textShadow: '0 0 10px #f59e0b' }}>
           x{state.combo} COMBO
         </div>
       )}
-      {state.backToBack && (
+      {!isClassic && state.backToBack && (
         <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#ffcc44', letterSpacing: '0.08em' }}>
           🔥 B2B x{(state.b2bCount ?? 0) + 1}
         </div>
@@ -2493,7 +2542,6 @@ export default function App({ defaultMode = null } = {}) {
             <PiecePreview type={state.hold} />
           </div>
         )}
-
         {showZone && (
           <div className="zone-block" style={{ marginTop: '0.4rem' }}>
             <div className="flank-label">Zone</div>
@@ -2532,13 +2580,14 @@ export default function App({ defaultMode = null } = {}) {
         <div style={{ marginTop: '0.5rem' }}>
           <div className="flank-label">Next</div>
           <div className="queue-list">
-            {state.queue.slice(0, 5).map((type, i) => <PiecePreview key={`${type}-${i}`} type={type} />)}
+            {state.queue.slice(0, isClassic ? 1 : 5).map((type, i) => <PiecePreview key={`${type}-${i}`} type={type} />)}
           </div>
+          {isClassic && classicLevelSelector}
         </div>
 
-        <div style={{ marginTop: '0.5rem' }}>
+        {!isClassic && <div style={{ marginTop: '0.5rem' }}>
           <button type="button" className="icon-btn" style={{ width: '100%', justifyContent: 'center', fontSize: '0.72rem' }} onClick={() => setShowSettings(true)}><img src={settingsIconUrl} alt="" style={{ width: 16, height: 16, objectFit: 'contain' }} /> Settings</button>
-        </div>
+        </div>}
       </div>
     )
   })()
@@ -2546,7 +2595,7 @@ export default function App({ defaultMode = null } = {}) {
   // ─── Floating event popups (tetris / t-spin / combo / all-clear) ────────────
   const POPUP_BASE_TOP_PCT = 28    // % from top where the first popup appears
   const POPUP_SPACING_PCT  = 13   // % gap between stacked simultaneous popups
-  const renderFloatPopups = () => (
+  const renderFloatPopups = () => isClassic ? null : (
     <AnimatePresence>
       {floatPopups.slice(-4).map((p, idx) => (
         <motion.div
@@ -2615,25 +2664,27 @@ export default function App({ defaultMode = null } = {}) {
                 transition: 'background 3s ease-in-out'
               }} />
             )}
-            {state.combo > 1 && (
+            {!isClassic && state.combo > 1 && (
               <div className="combo-display">
                 <div className="combo-number">{state.combo}</div>
                 <div className="combo-label">COMBO</div>
               </div>
             )}
-      {state.backToBack && <div className="b2b-badge">🔥 B2B x{(state.b2bCount ?? 0) + 1}</div>}
+      {!isClassic && state.backToBack && <div className="b2b-badge">🔥 B2B x{(state.b2bCount ?? 0) + 1}</div>}
             <SynesthesiaMotionLayer className={`game-canvas-wrap${zenResetting ? ' zen-clearing' : ''}`}>
               {hasIllusion ? (
                 <div style={illusionFilterStyle}>
                   <GameCanvas state={state} onTap={() => triggerAction('rotateCW')}
                     onTwoFingerTap={() => triggerAction('activateZone')}
                     onDragBegin={handleDragBegin} onDragEnd={handleDragEnd} onHardDrop={handleHardDrop}
+                    onSwipeStep={handleSwipeStep} onSwipeHold={handleSwipeHold}
                     boardAlpha={bgTheme ? 0.32 : undefined} renderQuality={config.renderQuality} screenShakeMultiplier={config.screenShakeMultiplier ?? 1.0} />
                 </div>
               ) : (
                 <GameCanvas state={state} onTap={() => triggerAction('rotateCW')}
                   onTwoFingerTap={() => triggerAction('activateZone')}
                   onDragBegin={handleDragBegin} onDragEnd={handleDragEnd} onHardDrop={handleHardDrop}
+                  onSwipeStep={handleSwipeStep} onSwipeHold={handleSwipeHold}
                   boardAlpha={bgTheme ? 0.32 : undefined} renderQuality={config.renderQuality} screenShakeMultiplier={config.screenShakeMultiplier ?? 1.0} />
               )}
               <GlitchOverlay active={glitchActive} />
@@ -2774,9 +2825,15 @@ export default function App({ defaultMode = null } = {}) {
             <span className="l">Score</span>
             <span className="v">{state.score.toLocaleString()}</span>
           </div>
+          {isClassic && (
+            <div className="ls-stat">
+              <span className="l">Best</span>
+              <span className="v">{highScores[state.mode]?.toLocaleString() ?? '—'}</span>
+            </div>
+          )}
           <div className="ls-stat">
             <span className="l">Level</span>
-            <span className="v">{state.level}</span>
+            <span className="v">{isClassic ? String(state.level).padStart(2, '0') : state.level}</span>
           </div>
           <div className="ls-stat">
             <span className="l">Lines</span>
@@ -2899,7 +2956,7 @@ export default function App({ defaultMode = null } = {}) {
           {/* On-screen controls in landscape */}
           {config.showOnScreenControls && (
             <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 22, pointerEvents: 'auto' }}>
-              <TouchControls onPress={_handlePress} onRelease={_handleRelease} />
+              <TouchControls onPress={_handlePress} onRelease={_handleRelease} classicMode={isClassic} />
             </div>
           )}
         </SynesthesiaMotionLayer>
@@ -2911,10 +2968,11 @@ export default function App({ defaultMode = null } = {}) {
         <div className="ls-next-section">
           <span className="ls-next-label">Next</span>
           <div className="ls-next-preview">
-            {state.queue.slice(0, 3).map((t, i) => (
+            {state.queue.slice(0, isClassic ? 1 : 3).map((t, i) => (
               <PiecePreview key={`${t}-${i}`} type={t} small />
             ))}
           </div>
+          {isClassic && classicLevelSelector}
         </div>
 
         {/* ── ACTION BUTTONS ── */}
@@ -3005,19 +3063,25 @@ export default function App({ defaultMode = null } = {}) {
         {isUiHidden ? '▲' : '▼'}
       </button>
       {/* HUD */}
-      <div className="mobile-hud">
-        <div className="mobile-hud-hold">
+      <div className={`mobile-hud${isClassic ? ' classic-mobile-hud' : ''}`}>
+        {!isClassic && <div className="mobile-hud-hold">
           <div style={{ fontSize: '0.5rem', letterSpacing: '0.1em', color: 'var(--c-muted)', textTransform: 'uppercase' }}>Hold</div>
           <PiecePreview type={state.hold} small />
-        </div>
+        </div>}
         <div className="mobile-hud-center">
           <div className="mobile-stat">
             <span className="l">Score</span>
             <span className="v" style={{ fontSize: '0.95rem' }}>{state.score.toLocaleString()}</span>
           </div>
+        {isClassic && (
+            <div className="mobile-stat">
+              <span className="l">Best</span>
+              <span className="v" style={{ fontSize: '0.8rem' }}>{highScores[state.mode]?.toLocaleString() ?? '—'}</span>
+            </div>
+          )}
           <div className="mobile-stat">
-            <span className="l">Lv</span>
-            <span className="v">{state.level}</span>
+            <span className="l">{isClassic ? 'Level' : 'Lv'}</span>
+            <span className="v">{isClassic ? String(state.level).padStart(2, '0') : state.level}</span>
           </div>
           <div className="mobile-stat">
             <span className="l">Lines</span>
@@ -3038,7 +3102,8 @@ export default function App({ defaultMode = null } = {}) {
         </div>
         <div className="mobile-hud-next">
           <div style={{ fontSize: '0.5rem', letterSpacing: '0.1em', color: 'var(--c-muted)', textTransform: 'uppercase' }}>Next</div>
-          {state.queue.slice(0, 3).map((t, i) => <PiecePreview key={`${t}-${i}`} type={t} small />)}
+          {state.queue.slice(0, isClassic ? 1 : 3).map((t, i) => <PiecePreview key={`${t}-${i}`} type={t} small />)}
+          {isClassic && classicLevelSelector}
         </div>
       </div>
 
@@ -3069,12 +3134,14 @@ export default function App({ defaultMode = null } = {}) {
             <GameCanvas state={state} onTap={() => triggerAction('rotateCW')}
               onTwoFingerTap={() => triggerAction('activateZone')}
               onDragBegin={handleDragBegin} onDragEnd={handleDragEnd} onHardDrop={handleHardDrop}
+              onSwipeStep={handleSwipeStep} onSwipeHold={handleSwipeHold}
               boardAlpha={bgTheme ? 0.32 : undefined} renderQuality={config.renderQuality} />
           </div>
         ) : (
           <GameCanvas state={state} onTap={() => triggerAction('rotateCW')}
             onTwoFingerTap={() => triggerAction('activateZone')}
             onDragBegin={handleDragBegin} onDragEnd={handleDragEnd} onHardDrop={handleHardDrop}
+            onSwipeStep={handleSwipeStep} onSwipeHold={handleSwipeHold}
             boardAlpha={bgTheme ? 0.32 : undefined} renderQuality={config.renderQuality} />
         )}
         <GlitchOverlay active={glitchActive} />
@@ -3132,10 +3199,19 @@ export default function App({ defaultMode = null } = {}) {
                 <div className="fmh-label">{Math.ceil((state.infectionTimer || 0) / 1000)}s</div>
               </>
             )}
-            <div className="fmh-hold">
+            {!isClassic && <div className="fmh-hold">
               <div className="fmh-label">Hold</div>
               <PiecePreview type={state.hold} small />
-            </div>
+            </div>}
+            {isClassic && (
+              <>
+                <div className="fmh-label">Score {state.score.toLocaleString()}</div>
+                <div className="fmh-label">Best {highScores[state.mode]?.toLocaleString() ?? '—'}</div>
+                <div className="fmh-label">Lines {state.lines}</div>
+                <div className="fmh-label">Level {String(state.level).padStart(2, '0')}</div>
+                {classicLevelSelector}
+              </>
+            )}
             {showZone && (
               <div className="fmh-zone-wrap">
                 <div className={`fmh-zone-bar${state.zoneActive ? ' zone-active' : ''}${zoneReady && !state.zoneActive ? ' zone-ready' : ''}`}
@@ -3144,7 +3220,7 @@ export default function App({ defaultMode = null } = {}) {
             )}
             <div className="fmh-next">
               <div className="fmh-label">Next</div>
-              {state.queue.slice(0, 3).map((t, i) => <PiecePreview key={`${t}-${i}`} type={t} small />)}
+              {state.queue.slice(0, isClassic ? 1 : 3).map((t, i) => <PiecePreview key={`${t}-${i}`} type={t} small />)}
             </div>
           </div>
         )}
@@ -3152,13 +3228,13 @@ export default function App({ defaultMode = null } = {}) {
 
       {/* On-screen touch controls in normal portrait mode */}
       {config.showOnScreenControls && !isUiHidden && (
-        <TouchControls onPress={_handlePress} onRelease={_handleRelease} />
+        <TouchControls onPress={_handlePress} onRelease={_handleRelease} classicMode={isClassic} />
       )}
 
       {/* Focus/fullscreen controls: keep touch inputs available when UI is hidden */}
       {config.showOnScreenControls && isUiHidden && (
         <div style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 60, pointerEvents: 'auto' }}>
-          <TouchControls onPress={_handlePress} onRelease={_handleRelease} />
+          <TouchControls onPress={_handlePress} onRelease={_handleRelease} classicMode={isClassic} />
         </div>
       )}
 

@@ -210,9 +210,24 @@ export default function ZodiacMapPage() {
   const [userPan, setUserPan] = useState({ x: 0, y: 0 })
 
   useEffect(() => {
-    if (!user) return
-    getStoryProgress(user.uid).then(p => { setProgress(p); setLoading(false) })
-  }, [user])
+    let isCurrent = true
+    if (!user?.uid) {
+      setProgress({})
+      setLoading(false)
+      return () => { isCurrent = false }
+    }
+
+    setLoading(true)
+    getStoryProgress(user.uid)
+      .then(p => { if (isCurrent) setProgress(p || {}) })
+      .catch(err => {
+        console.error('Failed to load Zodiac progress:', err)
+        if (isCurrent) setProgress({})
+      })
+      .finally(() => { if (isCurrent) setLoading(false) })
+
+    return () => { isCurrent = false }
+  }, [user?.uid])
 
   const positions   = useMemo(() => getZodiacPositions(50, 50, 40), [])
   const allBeaten   = useMemo(() => allZodiacBeaten(progress), [progress])
@@ -309,7 +324,7 @@ export default function ZodiacMapPage() {
       currentZoom={mapZoom}
     >
     <div
-      style={{ minHeight: '100dvh', background: '#070710', display: 'flex', flexDirection: 'column', fontFamily: '"Courier New", monospace', color: '#fff', overflow: 'hidden' }}
+      style={{ width: '100%', height: '100%', minHeight: '100%', background: '#070710', display: 'flex', flexDirection: 'column', fontFamily: '"Courier New", monospace', color: '#fff', overflow: 'hidden' }}
       onClick={() => setSelected(null)}
     >
 

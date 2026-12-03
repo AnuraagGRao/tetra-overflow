@@ -35,40 +35,44 @@ export default function Season6TowerPage() {
   }
 
   return (
-    <div style={{
-      position: 'fixed',
-      inset: 0,
-      background: '#030712',
-      color: '#f8fafc',
-      fontFamily: '"Courier New", monospace',
-      display: 'flex',
-      flexDirection: 'column',
-      overflow: 'hidden',
-    }}>
-      {/* Dynamic Background */}
-      <BackgroundCanvas bgType={selectedStrata.bgType} style={{ position: 'absolute', inset: 0, zIndex: 0 }} />
-
-      {/* Top HUD */}
-      <div style={{ position: 'relative', zIndex: 10 }}>
-        <StoryMapHUD
-          title="SEASON 6 · THE ZENITH PROTOCOL"
-          onBack={() => { playBack(); navigate('/seasons') }}
-        />
-      </div>
-
-      {/* Main Content Area */}
+    <StoryMapHUD
+      onHome={() => { playBack(); navigate('/seasons') }}
+      onPreviousSeason={() => { playBack(); navigate('/s5') }}
+      previousSeasonName="S5"
+      onNextSeason={null}
+      seasonTitle="SEASON 6"
+      seasonSubtitle="THE ZENITH PROTOCOL"
+      seasonColor="#38bdf8"
+      currentProgress={0}
+      totalProgress={0}
+    >
       <div style={{
         position: 'relative',
-        zIndex: 10,
-        flex: 1,
-        overflowY: 'auto',
+        width: '100%',
+        height: '100%',
+        background: '#030712',
+        color: '#f8fafc',
+        fontFamily: '"Courier New", monospace',
         display: 'flex',
         flexDirection: 'column',
-        alignItems: 'center',
-        padding: '16px 20px 40px',
-        gap: 20,
-        boxSizing: 'border-box',
+        overflow: 'hidden',
       }}>
+        {/* Dynamic Background */}
+        <BackgroundCanvas bgType={selectedStrata.bgType} style={{ position: 'absolute', inset: 0, zIndex: 0 }} />
+
+        {/* Main Content Area */}
+        <div style={{
+          position: 'relative',
+          zIndex: 10,
+          flex: 1,
+          overflowY: 'auto',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          padding: 'clamp(76px, 12vh, 96px) 20px 40px',
+          gap: 20,
+          boxSizing: 'border-box',
+        }}>
         {/* Monolith Header Card */}
         <motion.div
           initial={{ opacity: 0, y: -16 }}
@@ -236,5 +240,6 @@ export default function Season6TowerPage() {
         </div>
       </div>
     </div>
+    </StoryMapHUD>
   )
 }

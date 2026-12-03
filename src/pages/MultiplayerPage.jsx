@@ -1095,8 +1095,8 @@ export default function MultiplayerPage() {
   const triggerAction  = useCallback((a) => { actionRef.current[a] = true }, [])
   const handlePress    = useCallback((k, held) => {
     if (held) {
-      if (k === 'left') { actionRef.current.moveLeft = true; heldRef.current.left = true }
-      else if (k === 'right') { actionRef.current.moveRight = true; heldRef.current.right = true }
+      if (k === 'left') { heldRef.current.left = true }
+      else if (k === 'right') { heldRef.current.right = true }
       else heldRef.current[k] = true
     } else {
       triggerAction(k)
@@ -1117,6 +1117,13 @@ export default function MultiplayerPage() {
     if (dir === 'left' || dir === 'right') handleRelease(dir)
     else if (dir === 'down') handleRelease('softDrop')
   }, [handleRelease])
+  const handleSwipeStep = useCallback((dir) => {
+    const action = dir === 'left' ? 'moveLeft' : 'moveRight'
+    actionRef.current[action] = (actionRef.current[action] || 0) + 1
+  }, [])
+  const handleSwipeHold = useCallback((dir) => {
+    heldRef.current[dir] = true
+  }, [])
   const handleHardDrop = useCallback(() => {
     handleRelease('softDrop'); triggerAction('hardDrop')
   }, [handleRelease, triggerAction])
@@ -1572,6 +1579,8 @@ export default function MultiplayerPage() {
                         onTwoFingerTap={() => triggerAction('activateZone')}
                         onDragBegin={handleDragBegin}
                         onDragEnd={handleDragEnd}
+                        onSwipeStep={handleSwipeStep}
+                        onSwipeHold={handleSwipeHold}
                         onHardDrop={handleHardDrop}
                         renderQuality={(() => { try { return JSON.parse(localStorage.getItem('tetris-config') || '{}').renderQuality || 'balanced' } catch { return 'balanced' } })()}
                         screenShakeMultiplier={(() => { try { return JSON.parse(localStorage.getItem('tetris-config') || '{}').screenShakeMultiplier ?? 1.0 } catch { return 1.0 } })()}

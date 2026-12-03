@@ -101,9 +101,24 @@ export default function StoryMapPage() {
   const mapViewportRef = useRef(null)
 
   useEffect(() => {
-    if (!user) return
-    getStoryProgress(user.uid).then(p => { setProgress(p); setLoading(false) })
-  }, [user])
+    let isCurrent = true
+    if (!user?.uid) {
+      setProgress({})
+      setLoading(false)
+      return () => { isCurrent = false }
+    }
+
+    setLoading(true)
+    getStoryProgress(user.uid)
+      .then(p => { if (isCurrent) setProgress(p || {}) })
+      .catch(err => {
+        console.error('Failed to load Story Mode progress:', err)
+        if (isCurrent) setProgress({})
+      })
+      .finally(() => { if (isCurrent) setLoading(false) })
+
+    return () => { isCurrent = false }
+  }, [user?.uid])
 
   const handleSelectLevel = (chapterId, levelId) => {
     navigate(`/s1/${chapterId}/${levelId}`)
@@ -276,7 +291,7 @@ export default function StoryMapPage() {
       onResetView={resetZoom}
       currentZoom={mapZoom}
     >
-    <div style={{ minHeight: '100dvh', background: '#0a0a14', display: 'flex', flexDirection: 'column', fontFamily: '"Courier New", monospace', color: '#fff', overflow: 'hidden' }}>
+    <div style={{ width: '100%', height: '100%', minHeight: '100%', background: '#0a0a14', display: 'flex', flexDirection: 'column', fontFamily: '"Courier New", monospace', color: '#fff', overflow: 'hidden' }}>
 
       {loading ? (
         <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#555', fontSize: '0.8rem', letterSpacing: '0.2em' }}>LOADING…</div>

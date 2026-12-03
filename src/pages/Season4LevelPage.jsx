@@ -20,7 +20,7 @@ import {
 } from '../components/game'
 
 const S4_BG_FALLBACKS = {
-  pure_white_grid: 'classic',
+  pure_white_grid: 'grid',
   gold_wireframe: 'stellar',
   corrupted_white: 'geometry',
   void_purple: 'inferno',
@@ -61,13 +61,25 @@ export default function Season4LevelPage() {
   const [phase, setPhase] = useState(PHASE.STORY)
   const [showSettings, setShowSettings] = useState(false)
   const musicRef = useRef(null)
+  const savedCompletionRef = useRef(false)
 
   const effectiveTarget = level?.targetLines ?? 0
 
   // ── Completion & Fail Handlers ─────────────────────────────────────────────
-  const handleLevelComplete = useCallback(() => {
-    setPhase(PHASE.COMPLETE)
-  }, [])
+  const handleLevelComplete = useCallback(
+    stats => {
+      if (!savedCompletionRef.current && user?.uid && level) {
+        savedCompletionRef.current = true
+        const finalScore = stats?.score ?? 0
+        const finalLines = stats?.linesThisLevel ?? effectiveTarget
+        saveStoryProgress(user.uid, `s4_${sectorId}`, levelId, finalScore, finalLines).catch(e =>
+          console.error('Failed to save progress:', e)
+        )
+      }
+      setPhase(PHASE.COMPLETE)
+    },
+    [user?.uid, level, sectorId, levelId, effectiveTarget]
+  )
 
   const handleGameOver = useCallback(() => {
     setPhase(PHASE.FAIL)
@@ -111,28 +123,33 @@ export default function Season4LevelPage() {
 
   // Reset when levelId/sectorId changes
   useEffect(() => {
+    savedCompletionRef.current = false
     setPhase(PHASE.STORY)
   }, [sectorId, levelId])
 
   const handleStartGame = () => {
+    savedCompletionRef.current = false
     game.resetGame({ gravityMult: level?.gravityMult ?? 1.0 })
     setPhase(PHASE.GAME)
   }
 
   const handleRestartLevel = () => {
     if (game.paused) game.togglePause()
+    savedCompletionRef.current = false
     game.resetGame({ gravityMult: level?.gravityMult ?? 1.0 })
     setPhase(PHASE.GAME)
   }
 
   const handleSaveAndAdvance = () => {
-    if (!user?.uid || !level) return
+    if (!savedCompletionRef.current && user?.uid && level) {
+      savedCompletionRef.current = true
+      const finalScore = game.state.score
+      const finalLines = game.linesThisLevel
+      saveStoryProgress(user.uid, `s4_${sectorId}`, levelId, finalScore, finalLines).catch(e =>
+        console.error('Failed to save progress:', e)
+      )
+    }
     const nextLevel = getNextS4Level(sectorId, levelId)
-    const finalScore = game.state.score
-    const finalLines = game.linesThisLevel
-    saveStoryProgress(user.uid, `s4_${sectorId}`, levelId, finalScore, finalLines).catch(e =>
-      console.error('Failed to save progress:', e)
-    )
     if (nextLevel) {
       navigate(`/s4/${nextLevel.sectorId}/${nextLevel.levelId}`, { state: { fromS4Complete: true } })
     } else {

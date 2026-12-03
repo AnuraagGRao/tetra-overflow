@@ -5,7 +5,7 @@ import React, { useEffect, useRef, useState, useMemo, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useAuth } from '../contexts/AuthContext'
-import { saveStoryProgress } from '../firebase/db'
+import { saveZenithProgress } from '../firebase/db'
 import { TetrisEngine, GAME_MODE } from '../logic/gameEngine'
 import { Season6MusicManager } from '../audio/season6MusicManager'
 import { getStrataForFloor, saveTowerRecord, loadTowerRecord } from '../logic/storyData_s6'
@@ -27,11 +27,8 @@ export default function Season6ClimbPage() {
   const [floorBanner, setFloorBanner] = useState(null)
   const prevFloorRef = useRef(1)
 
-  // Dedicated Music Manager for Season 6
+  // Dedicated Music Manager for Season 6 (created lazily in useEffect)
   const musicManagerRef = useRef(null)
-  if (!musicManagerRef.current && typeof window !== 'undefined') {
-    musicManagerRef.current = new Season6MusicManager()
-  }
 
   // Pre-configured TetrisEngine instance for tower climb
   const existingEngine = useMemo(() => {
@@ -58,10 +55,10 @@ export default function Season6ClimbPage() {
       if (saved) setPersonalBest(saved)
 
       if (user?.uid) {
-        saveStoryProgress(user.uid, {
-          s6_highest_floor: finalFloor,
-          s6_best_score: summary.score || 0,
-          s6_completed: finalFloor >= 10,
+        saveZenithProgress(user.uid, {
+          floor: finalFloor,
+          score: summary.score || 0,
+          lines: summary.lines || 0,
         }).catch(() => {})
       }
     },
@@ -98,6 +95,9 @@ export default function Season6ClimbPage() {
   // Start music on mount
   useEffect(() => {
     try {
+      if (!musicManagerRef.current && typeof window !== 'undefined') {
+        musicManagerRef.current = new Season6MusicManager()
+      }
       musicManagerRef.current?.playForFloor(1)
     } catch {}
 
@@ -241,18 +241,23 @@ export default function Season6ClimbPage() {
         }
         pauseMenuSlot={
           <PauseMenuModal
-            open={game.state?.paused}
+            isOpen={game.paused}
+            subtitle={`FLOOR ${currentFloor} · ${strata.name}`}
+            statsText={`Score ${(game.state?.score || 0).toLocaleString()} · ${game.state?.lines || 0} lines`}
+            accentColor={strata.color}
             onResume={game.togglePause}
             onRestart={handleRestart}
-            onQuit={handleQuit}
+            onExitMap={handleQuit}
+            mapLabel="← ZENITH MONOLITH"
             onOpenSettings={() => setShowSettings(true)}
-            levelTitle={`FLOOR ${currentFloor} · ${strata.name}`}
-            accentColor={strata.color}
+            musicManager={musicManagerRef.current}
+            config={game.config}
+            onConfigChange={game.setConfig}
           />
         }
         settingsModalSlot={
           <SettingsModal
-            open={showSettings}
+            isOpen={showSettings}
             onClose={() => setShowSettings(false)}
             config={game.config}
             onConfig={game.setConfig}
@@ -260,22 +265,26 @@ export default function Season6ClimbPage() {
         }
       >
         {/* Game Over Modal */}
-        <LevelResultModal
-          phase={game.state?.gameOver ? 'fail' : null}
-          accentColor={strata.color}
-          title={`ZENITH ASCENT TERMINATED`}
-          stats={{
-            Score: (game.state?.score || 0).toLocaleString(),
-            'Peak Floor': `Floor ${currentFloor}`,
-            'Personal Best': `Floor ${personalBest.highestFloor || 1}`,
-            'Lines Cleared': game.state?.lines || 0,
-            Strata: strata.name,
-          }}
-          buttons={[
-            { label: 'ASCEND AGAIN', onClick: handleRestart, primary: true },
-            { label: 'RETURN TO MONOLITH', onClick: handleQuit },
-          ]}
-        />
+        {game.state?.gameOver && (
+          <div style={{ position: 'fixed', inset: 0, zIndex: 120 }}>
+            <LevelResultModal
+              type="fail"
+              accentColor={strata.color}
+              title="ZENITH ASCENT TERMINATED"
+              subtitle={`PEAK FLOOR ${currentFloor} · ${strata.name}`}
+              message={`Personal Best: Floor ${personalBest.highestFloor || 1}`}
+              stats={{
+                score: game.state?.score || 0,
+                level: game.state?.level || 1,
+                linesThisLevel: game.state?.lines || 0,
+              }}
+              onPrimary={handleRestart}
+              primaryLabel="ASCEND AGAIN"
+              onSecondary={handleQuit}
+              secondaryLabel="← RETURN TO MONOLITH"
+            />
+          </div>
+        )}
       </GameShell>
     </>
   )

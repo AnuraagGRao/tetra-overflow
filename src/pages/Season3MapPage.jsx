@@ -283,9 +283,24 @@ export default function Season3MapPage() {
   const { display: titleDisplay, phase: titlePhase } = useAnimatedTitle('TEMPORAL FRACTURE')
 
   useEffect(() => {
-    if (!user) return
-    getStoryProgress(user.uid).then(p => { setProgress(p || {}); setLoading(false) })
-  }, [user])
+    let isCurrent = true
+    if (!user?.uid) {
+      setProgress({})
+      setLoading(false)
+      return () => { isCurrent = false }
+    }
+
+    setLoading(true)
+    getStoryProgress(user.uid)
+      .then(p => { if (isCurrent) setProgress(p || {}) })
+      .catch(err => {
+        console.error('Failed to load Season 3 progress:', err)
+        if (isCurrent) setProgress({})
+      })
+      .finally(() => { if (isCurrent) setLoading(false) })
+
+    return () => { isCurrent = false }
+  }, [user?.uid])
 
   const s3Unlocked = useMemo(() => isS3Unlocked(progress), [progress])
   const s3Complete = useMemo(() => isS3Complete(progress), [progress])

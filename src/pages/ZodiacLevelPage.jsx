@@ -36,6 +36,8 @@ export default function ZodiacLevelPage() {
   const [phase, setPhase] = useState(PHASE.STORY)
   const [showSettings, setShowSettings] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [mirrorControls, setMirrorControls] = useState(false)
+  const [rotationLocked, setRotationLocked] = useState(false)
 
   const [easyMode] = useState(() => {
     try {
@@ -71,7 +73,7 @@ export default function ZodiacLevelPage() {
         const score = stats.score || 0
         const lines = stats.linesThisLevel || 0
         Promise.all([
-          saveStoryProgress(user.uid, 's2_zodiac', bossId, score, lines),
+          saveStoryProgress(user.uid, 'zodiac', bossId, score, lines),
           saveGameResult(user.uid, 'zodiac', score, {
             lines,
             level: boss.gravityMult ? Math.round(boss.gravityMult * 5 + 1) : 1,
@@ -96,6 +98,8 @@ export default function ZodiacLevelPage() {
     targetLines: effectiveTargetLines,
     pieceTheme,
     active: phase === PHASE.GAME,
+    mirrorControls,
+    rotationLocked,
     musicManagerRef: musicRef,
     onLevelComplete: handleLevelComplete,
     onGameOver: handleGameOver,
@@ -109,6 +113,11 @@ export default function ZodiacLevelPage() {
     linesThisLevel: game.linesThisLevel,
     isActive: phase === PHASE.GAME,
   })
+
+  useEffect(() => {
+    setMirrorControls(bossAbility.mirrorControls)
+    setRotationLocked(bossAbility.rotationLocked)
+  }, [bossAbility.mirrorControls, bossAbility.rotationLocked])
 
   // ── Music Lifecycle ────────────────────────────────────────────────────────
   useEffect(() => {

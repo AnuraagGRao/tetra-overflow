@@ -387,7 +387,7 @@ export default function GameShell({
           isLandscape={isLandscape}
           gameMode={gameMode}
           state={state}
-          paused={false}
+          paused={Boolean(state?.paused)}
           hudSizing={hudSizing}
           zoom={zoom}
           zoneActive={state.zoneActive}
@@ -415,7 +415,7 @@ export default function GameShell({
             paddingBottom: (config.showOnScreenControls ?? isTouch) ? 'calc(clamp(3.8rem, 12vh, 5.5rem) + env(safe-area-inset-bottom, 0px))' : 0,
             boxSizing: 'border-box',
           }}>
-            <div style={{ transform: `scale(${zoom})`, transformOrigin: 'center center', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <div style={{ width: '100%', height: '100%', transform: `scale(${zoom})`, transformOrigin: 'center center', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <GameCanvas
                 state={state}
                 onTap={() => triggerAction('rotateCW')}
@@ -430,7 +430,10 @@ export default function GameShell({
                 }}
                 onDragEnd={direction => {
                   if (direction === 'down') handleRelease('softDrop', true)
+                  else if (direction === 'left' || direction === 'right') handleRelease(direction, true)
                 }}
+                onSwipeStep={direction => handlePress(direction, false)}
+                onSwipeHold={direction => handlePress(direction, true, true)}
                 onHardDrop={handleHardDrop}
                 onZoomGesture={scale => setZoom(val => Math.max(0.5, Math.min(2, val * scale)))}
                 themeOverride={pieceTheme}
@@ -461,6 +464,8 @@ export default function GameShell({
         >
           <div
             style={{
+              width: '100%',
+              height: '100%',
               transform: `scale(${zoom})`,
               transformOrigin: 'center center',
               maxWidth: '100%',
@@ -484,7 +489,10 @@ export default function GameShell({
               }}
               onDragEnd={direction => {
                 if (direction === 'down') handleRelease('softDrop', true)
+                else if (direction === 'left' || direction === 'right') handleRelease(direction, true)
               }}
+              onSwipeStep={direction => handlePress(direction, false)}
+              onSwipeHold={direction => handlePress(direction, true, true)}
               onHardDrop={handleHardDrop}
               onZoomGesture={scale => setZoom(val => Math.max(0.5, Math.min(2, val * scale)))}
               themeOverride={pieceTheme}

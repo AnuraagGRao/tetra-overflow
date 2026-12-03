@@ -106,6 +106,298 @@ const THEME_GRID = {
   midnight:'rgba(80,170,255,0.08)', pastel:'rgba(255,255,255,0.06)'
 }
 
+// Mode identity changes only the board well and its architecture; piece and world
+// background palettes remain owned by the equipped theme.
+const MODE_BOARD_STYLES = {
+  normal:   { well: 'rgba(24, 35, 78, 0.30)', grid: 'rgba(93, 196, 255, 0.17)', gridAlpha: 0.9 },
+  sprint:   { well: 'rgba(18, 49, 56, 0.28)', grid: 'rgba(111, 190, 190, 0.15)', gridAlpha: 0.85 },
+  easy:     { well: 'rgba(18, 49, 56, 0.28)', grid: 'rgba(111, 190, 190, 0.15)', gridAlpha: 0.85 },
+  blitz:    { well: 'rgba(61, 35, 10, 0.27)', grid: 'rgba(235, 169, 77, 0.15)', gridAlpha: 0.85 },
+  purify:   { well: 'rgba(48, 23, 58, 0.30)', grid: 'rgba(179, 118, 212, 0.15)', gridAlpha: 0.85 },
+  zen:      { well: 'rgba(44, 67, 57, 0.20)', grid: 'rgba(167, 190, 174, 0.075)', gridAlpha: 0.7 },
+  ultimate: { well: 'rgba(42, 24, 67, 0.22)', grid: 'rgba(177, 139, 218, 0.14)', gridAlpha: 0.85 },
+}
+
+const clamp01 = value => Math.max(0, Math.min(1, value))
+const mixHex = (from, to, amount) => {
+  const start = Number.parseInt(from.slice(1), 16)
+  const end = Number.parseInt(to.slice(1), 16)
+  const t = clamp01(amount)
+  const r = Math.round(((start >> 16) & 255) + (((end >> 16) & 255) - ((start >> 16) & 255)) * t)
+  const g = Math.round(((start >> 8) & 255) + (((end >> 8) & 255) - ((start >> 8) & 255)) * t)
+  const b = Math.round((start & 255) + ((end & 255) - (start & 255)) * t)
+  return `rgb(${r}, ${g}, ${b})`
+}
+
+function drawModeGridDetails(ctx, mode, state, width, height, cellSize) {
+  ctx.save()
+  ctx.lineWidth = 1
+  if (mode === 'normal') {
+    const horizonY = 2 * cellSize + 0.5
+    ctx.strokeStyle = 'rgba(103, 232, 249, 0.42)'
+    ctx.beginPath()
+    ctx.moveTo(0, horizonY)
+    ctx.lineTo(width, horizonY)
+    ctx.stroke()
+  } else if (mode === 'sprint' || mode === 'easy') {
+    ctx.strokeStyle = 'rgba(125, 211, 199, 0.16)'
+    for (let lane = 1; lane < 3; lane += 1) {
+      const x = Math.round((width * lane) / 3) + 0.5
+      ctx.beginPath()
+      ctx.moveTo(x, 0)
+      ctx.lineTo(x, height)
+      ctx.stroke()
+    }
+    ctx.strokeStyle = 'rgba(103, 232, 210, 0.24)'
+    for (let row = 4; row < BOARD_HEIGHT; row += 4) {
+      const y = row * cellSize + 0.5
+      ctx.beginPath()
+      ctx.moveTo(0, y)
+      ctx.lineTo(width, y)
+      ctx.stroke()
+    }
+  } else if (mode === 'purify') {
+    ctx.strokeStyle = 'rgba(236, 72, 153, 0.12)'
+    for (let row = 2; row < BOARD_HEIGHT; row += 4) {
+      const y = row * cellSize + 0.5
+      ctx.beginPath()
+      ctx.moveTo(0, y)
+      ctx.lineTo(width, y)
+      ctx.stroke()
+    }
+  } else if (mode === 'ultimate') {
+    // Fine strata guides echo the tower's floor progression without competing
+    // with the animated floor band.
+    ctx.strokeStyle = 'rgba(168, 85, 247, 0.10)'
+    for (let row = 2; row < BOARD_HEIGHT; row += 2) {
+      const y = row * cellSize + 0.5
+      ctx.beginPath()
+      ctx.moveTo(0, y)
+      ctx.lineTo(width, y)
+      ctx.stroke()
+    }
+  }
+  ctx.restore()
+
+  // Keep the Sprint/Easy target visible as a small, non-interactive canvas cue.
+  if (mode === 'sprint' || mode === 'easy') {
+    const target = mode === 'easy' ? 20 : 40
+    ctx.save()
+    ctx.globalAlpha = 0.72
+    ctx.font = '8px monospace'
+    ctx.textAlign = 'left'
+    ctx.fillStyle = '#9de7de'
+    ctx.fillText(`${Math.max(0, state.lines || 0)}/${target}`, 7, height - 5)
+    ctx.restore()
+  }
+}
+
+function drawModeFrame(ctx, mode, state, width, height, cellSize, purifyPressure) {
+  const corner = Math.max(8, Math.min(15, cellSize * 0.55))
+  const lines = Math.max(0, state.lines || 0)
+  ctx.save()
+  ctx.lineWidth = 1.5
+  ctx.lineCap = 'square'
+
+  if (mode === 'normal') {
+    ctx.strokeStyle = '#22d3ee'
+    ctx.globalAlpha = 0.88
+    for (let side = 0; side < 4; side += 1) {
+      const left = side % 2 === 0
+      const top = side < 2
+      const x = left ? 1 : width - 1
+      const y = top ? 1 : height - 1
+      const dx = left ? 1 : -1
+      const dy = top ? 1 : -1
+      ctx.beginPath()
+      ctx.moveTo(x + dx * corner, y)
+      ctx.lineTo(x, y)
+      ctx.lineTo(x, y + dy * corner)
+      ctx.stroke()
+    }
+  } else if (mode === 'sprint' || mode === 'easy') {
+    const target = mode === 'easy' ? 20 : 40
+    const progress = clamp01(lines / target)
+    const railWidth = 2
+    const railGradient = ctx.createLinearGradient(0, height, 0, 0)
+    railGradient.addColorStop(0, '#06b6d4')
+    railGradient.addColorStop(1, '#22c55e')
+    ctx.globalAlpha = 0.62
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.22)'
+    ctx.fillRect(1, 0, railWidth, height)
+    ctx.fillRect(width - railWidth - 1, 0, railWidth, height)
+    ctx.globalAlpha = 0.94
+    ctx.fillStyle = railGradient
+    const filledHeight = height * progress
+    ctx.fillRect(1, height - filledHeight, railWidth, filledHeight)
+    ctx.fillRect(width - railWidth - 1, height - filledHeight, railWidth, filledHeight)
+    const markerY = height - filledHeight
+    ctx.fillStyle = '#e0fff8'
+    ctx.fillRect(0, markerY - 1, 4, 2)
+    ctx.fillRect(width - 4, markerY - 1, 4, 2)
+    // Short end-cap brackets make the speedrun rails read as a track.
+    ctx.strokeStyle = '#67e8f9'
+    ctx.globalAlpha = 0.72
+    for (let side = 0; side < 2; side += 1) {
+      const x = side === 0 ? 1 : width - 1
+      const inward = side === 0 ? 1 : -1
+      ctx.beginPath()
+      ctx.moveTo(x, 2)
+      ctx.lineTo(x + inward * 5, 2)
+      ctx.moveTo(x, height - 2)
+      ctx.lineTo(x + inward * 5, height - 2)
+      ctx.stroke()
+    }
+  } else if (mode === 'blitz') {
+    const remaining = Math.max(0, (state.blitzTimer ?? 120000) / 1000)
+    const urgency = clamp01((30 - remaining) / 30)
+    const lastSeconds = clamp01((15 - remaining) / 15)
+    const pulse = 0.72 + Math.sin(Date.now() / (lastSeconds > 0 ? 105 : 260)) * (0.12 + urgency * 0.14)
+    const edgeColor = mixHex('#fbbf24', '#ef4444', lastSeconds)
+    ctx.strokeStyle = edgeColor
+    ctx.shadowColor = edgeColor
+    ctx.shadowBlur = 3 + urgency * 10
+    ctx.globalAlpha = 0.3 + urgency * 0.48 + lastSeconds * 0.16 * pulse
+    ctx.lineWidth = 1 + urgency * 1.5
+    ctx.strokeRect(1, 1, width - 2, height - 2)
+    ctx.shadowBlur = 0
+    ctx.strokeStyle = '#fbbf24'
+    ctx.globalAlpha = 0.78
+    ctx.lineWidth = 2
+    const size = corner * 0.72
+    for (let side = 0; side < 4; side += 1) {
+      const left = side % 2 === 0
+      const top = side < 2
+      const x = left ? 2 : width - 2
+      const y = top ? 2 : height - 2
+      const dx = left ? 1 : -1
+      const dy = top ? 1 : -1
+      ctx.beginPath()
+      ctx.moveTo(x + dx * size, y + dy * size * 0.65)
+      ctx.lineTo(x, y)
+      ctx.lineTo(x + dx * size * 0.65, y + dy * size)
+      ctx.stroke()
+    }
+  } else if (mode === 'purify') {
+    const pressureColor = mixHex('#10b981', '#ec4899', purifyPressure)
+    const railWidth = 3
+    ctx.globalAlpha = 0.28
+    ctx.fillStyle = '#27132e'
+    ctx.fillRect(0, 0, railWidth, height)
+    ctx.fillRect(width - railWidth, 0, railWidth, height)
+    ctx.globalAlpha = 0.78
+    ctx.fillStyle = pressureColor
+    const pressureHeight = height * purifyPressure
+    ctx.fillRect(0, height - pressureHeight, railWidth, pressureHeight)
+    ctx.fillRect(width - railWidth, height - pressureHeight, railWidth, pressureHeight)
+    ctx.strokeStyle = purifyPressure > 0.65 ? '#ec4899' : '#8b5cf6'
+    ctx.shadowColor = ctx.strokeStyle
+    ctx.shadowBlur = 3
+    ctx.globalAlpha = 0.76
+    ctx.lineWidth = 1.5
+    for (let side = 0; side < 4; side += 1) {
+      const left = side % 2 === 0
+      const top = side < 2
+      const x = left ? 1 : width - 1
+      const y = top ? 1 : height - 1
+      const dx = left ? 1 : -1
+      const dy = top ? 1 : -1
+      ctx.beginPath()
+      ctx.moveTo(x + dx * corner, y)
+      ctx.lineTo(x, y)
+      ctx.lineTo(x, y + dy * corner)
+      ctx.stroke()
+    }
+    ctx.shadowBlur = 0
+    ctx.strokeStyle = '#ec4899'
+    ctx.globalAlpha = 0.48
+    for (let side = 0; side < 2; side += 1) {
+      const y = side === 0 ? corner + 3 : height - corner - 3
+      ctx.beginPath()
+      ctx.moveTo(0, y)
+      ctx.lineTo(5, y)
+      ctx.moveTo(width, y)
+      ctx.lineTo(width - 5, y)
+      ctx.stroke()
+    }
+  } else if (mode === 'zen') {
+    ctx.strokeStyle = 'rgba(167, 243, 208, 0.25)'
+    ctx.globalAlpha = 1
+    ctx.lineWidth = 1
+    for (let side = 0; side < 4; side += 1) {
+      const left = side % 2 === 0
+      const top = side < 2
+      const x = left ? 1 : width - 1
+      const y = top ? 1 : height - 1
+      const dx = left ? 1 : -1
+      const dy = top ? 1 : -1
+      ctx.beginPath()
+      ctx.moveTo(x + dx * corner * 0.7, y)
+      ctx.lineTo(x, y)
+      ctx.lineTo(x, y + dy * corner * 0.7)
+      ctx.stroke()
+    }
+  } else if (mode === 'ultimate') {
+    ctx.globalAlpha = 0.76
+    ctx.lineWidth = 1
+    ctx.strokeStyle = '#a855f7'
+    ctx.beginPath()
+    ctx.moveTo(1.5, 0)
+    ctx.lineTo(1.5, height)
+    ctx.stroke()
+    ctx.strokeStyle = '#22d3ee'
+    ctx.beginPath()
+    ctx.moveTo(width - 1.5, 0)
+    ctx.lineTo(width - 1.5, height)
+    ctx.stroke()
+    for (let row = 1; row < BOARD_HEIGHT; row += 2) {
+      const y = row * cellSize + 0.5
+      const major = row % 4 === 1
+      const notch = major ? 7 : 4
+      ctx.globalAlpha = major ? 0.72 : 0.42
+      ctx.strokeStyle = '#a855f7'
+      ctx.beginPath()
+      ctx.moveTo(2, y)
+      ctx.lineTo(2 + notch, y)
+      ctx.stroke()
+      ctx.strokeStyle = '#22d3ee'
+      ctx.beginPath()
+      ctx.moveTo(width - 2, y)
+      ctx.lineTo(width - 2 - notch, y)
+      ctx.stroke()
+    }
+    let topFilled = BOARD_HEIGHT
+    for (let row = 0; row < BOARD_HEIGHT; row += 1) {
+      let rowOccupied = false
+      for (let col = 0; col < BOARD_WIDTH; col += 1) {
+        if (state.board[row]?.[col]) {
+          rowOccupied = true
+          break
+        }
+      }
+      if (rowOccupied) {
+        topFilled = row
+        break
+      }
+    }
+    if (topFilled <= 4) {
+      const dangerY = Math.max(1, topFilled * cellSize) + 0.5
+      const pulse = 0.5 + 0.5 * Math.sin(Date.now() / 360)
+      ctx.globalAlpha = 0.22 + pulse * 0.23
+      ctx.strokeStyle = '#ef4444'
+      ctx.shadowColor = '#ef4444'
+      ctx.shadowBlur = 4 + pulse * 5
+      ctx.lineWidth = 1.5
+      ctx.beginPath()
+      ctx.moveTo(0, dangerY)
+      ctx.lineTo(width, dangerY)
+      ctx.stroke()
+      ctx.shadowBlur = 0
+    }
+  }
+  ctx.restore()
+}
+
 const adjustHex = (hex, amt) => {
   if (!hex || hex[0] !== '#') return hex
   const n = parseInt(hex.slice(1), 16)
@@ -118,10 +410,11 @@ const adjustHex = (hex, amt) => {
 const DRAG_START_PX     = 25    // min px before a swipe is committed
 const TAP_MAX_PX        = 13   // max total movement for a tap
 const HARD_DROP_VEL_PX_MS = 0.45 // px/ms threshold for hard-drop vs soft-drop
+const HORIZONTAL_HOLD_MS = 1200
 
 // drawCell is defined per-frame inside the useEffect as a theme-aware closure
 
-export default function GameCanvas({ state, onTap, onTwoFingerTap, onDragBegin, onDragEnd, onHardDrop, themeOverride, boardAlpha, renderQuality = 'balanced', activePieceEffect = null, onRewindGesture, onZoomGesture, screenShakeMultiplier = 1.0 }) {
+export default function GameCanvas({ state, onTap, onTwoFingerTap, onDragBegin, onDragEnd, onSwipeStep, onSwipeHold, onHardDrop, themeOverride, boardAlpha, renderQuality = 'balanced', activePieceEffect = null, onRewindGesture, onZoomGesture, screenShakeMultiplier = 1.0 }) {
   const { theme: contextTheme, colorMode, bgTheme } = useTheme()
   // Solo/Casual: allow mixing — use explicit theme unless an override is passed
   const theme = themeOverride ?? contextTheme
@@ -145,9 +438,31 @@ export default function GameCanvas({ state, onTap, onTwoFingerTap, onDragBegin, 
   const activePointersRef = useRef(new Map())
   const twoFingerRef = useRef(null)
   const pinchRef = useRef(null)
+  const horizontalHoldTimerRef = useRef(null)
+  const activeSwipeHoldRef = useRef(null)
+  const callbacksRef = useRef(null)
+  callbacksRef.current = { onDragBegin, onDragEnd, onSwipeStep, onSwipeHold }
   const TAP_MULTI_WINDOW_MS = 420
   const selectedEffectRef = useRef([])
   const trailsRef = useRef([])
+
+  const clearHorizontalHold = (release = true) => {
+    if (horizontalHoldTimerRef.current !== null) {
+      clearTimeout(horizontalHoldTimerRef.current)
+      horizontalHoldTimerRef.current = null
+    }
+    if (release && activeSwipeHoldRef.current) {
+      callbacksRef.current?.onDragEnd?.(activeSwipeHoldRef.current)
+      activeSwipeHoldRef.current = null
+    }
+  }
+
+  useEffect(() => () => {
+    if (horizontalHoldTimerRef.current !== null) clearTimeout(horizontalHoldTimerRef.current)
+    if (activeSwipeHoldRef.current) callbacksRef.current?.onDragEnd?.(activeSwipeHoldRef.current)
+    horizontalHoldTimerRef.current = null
+    activeSwipeHoldRef.current = null
+  }, [])
 
   // Read equipped visual effect (persisted by Store) and listen for changes
   useEffect(() => {
@@ -250,8 +565,9 @@ export default function GameCanvas({ state, onTap, onTwoFingerTap, onDragBegin, 
     const CELL_SIZE = cellSize
 
     // ── Device Pixel Ratio scaling ───────────────────────────────────────────
+    const isClassic = state.mode === GAME_MODE.CLASSIC
     const nativeDpr = window.devicePixelRatio || 1
-    const dpr = renderQuality === 'ultra'    ? Math.min(nativeDpr, 3)
+    const dpr = isClassic ? 1 : renderQuality === 'ultra'    ? Math.min(nativeDpr, 3)
               : renderQuality === 'quality'  ? Math.min(nativeDpr, 2)
               : renderQuality === 'balanced' ? Math.min(nativeDpr, 1.5)
               : 1 // 'performance' — current behaviour, no scaling
@@ -277,7 +593,7 @@ export default function GameCanvas({ state, onTap, onTwoFingerTap, onDragBegin, 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     
     // Apply image smoothing based on quality
-    ctx.imageSmoothingEnabled = renderQuality !== 'performance'
+    ctx.imageSmoothingEnabled = state.mode !== GAME_MODE.CLASSIC && renderQuality !== 'performance'
     ctx.imageSmoothingQuality = renderQuality === 'ultra' ? 'high' : 'medium'
 
     // Cat texture for meme blocks (cached)
@@ -294,7 +610,7 @@ export default function GameCanvas({ state, onTap, onTwoFingerTap, onDragBegin, 
 
     const drawCell = (ctx, x, y, rawColor, alpha = 1, blur = 12, pieceKey = null) => {
       if (state.mode === GAME_MODE.CLASSIC && pieceKey) {
-        const pal = NES_PALETTES[(Math.max(0, (state.level || 1) - 1)) % 10]
+        const pal = NES_PALETTES[Math.max(0, state.level ?? 0) % 10]
         let nesColor = '#ffffff'
         if (pieceKey === 'T' || pieceKey === 'J' || pieceKey === 'O') nesColor = pal.prim
         else if (pieceKey === 'S' || pieceKey === 'Z' || pieceKey === 'L') nesColor = pal.sec
@@ -775,7 +1091,8 @@ export default function GameCanvas({ state, onTap, onTwoFingerTap, onDragBegin, 
     ctx.save()
 
     // Screen shake (multiplied by user's shake intensity setting)
-    if (state.shake > 0.5) {
+    const classicPalette = NES_PALETTES[Math.max(0, state.level ?? 0) % 10]
+    if (!isClassic && state.shake > 0.5) {
       const shakeIntensity = state.shake * screenShakeMultiplier
       const sx = (Math.random() - 0.5) * shakeIntensity
       const sy = (Math.random() - 0.5) * shakeIntensity * 0.5
@@ -787,7 +1104,11 @@ export default function GameCanvas({ state, onTap, onTwoFingerTap, onDragBegin, 
     // Background — zone gradient (default) or flat theme colour
     const themeBg = (colorMode === 'light' ? CANVAS_BG_LIGHT : CANVAS_BG_DARK)[theme]
     const isUltimateMode = state.mode === GAME_MODE.ULTIMATE
-    if (boardAlpha !== undefined) {
+    const modeStyle = !isClassic ? MODE_BOARD_STYLES[state.mode] : null
+    if (isClassic) {
+      ctx.fillStyle = '#000000'
+      ctx.fillRect(0, 0, cW, cH)
+    } else if (boardAlpha !== undefined) {
       // Semi-transparent board so the world background shows through but the board is still visible
       ctx.globalAlpha = boardAlpha
       ctx.fillStyle = '#04060e'
@@ -821,8 +1142,44 @@ export default function GameCanvas({ state, onTap, onTwoFingerTap, onDragBegin, 
       ctx.globalAlpha = 1
     }
 
+    // Mode atmosphere is a translucent wash over the existing theme/world
+    // background, never a replacement for either one.
+    let purifyPressure = 0
+    if (modeStyle) {
+      ctx.save()
+      ctx.fillStyle = modeStyle.well
+      ctx.fillRect(0, 0, cW, cH)
+      if (state.mode === 'zen') {
+        const breath = 0.5 + 0.5 * Math.sin(Date.now() * (Math.PI * 2 / 6000))
+        const sanctuary = ctx.createLinearGradient(0, 0, cW, cH)
+        sanctuary.addColorStop(0, 'rgba(167, 243, 208, 0.035)')
+        sanctuary.addColorStop(0.52, 'rgba(148, 163, 184, 0.015)')
+        sanctuary.addColorStop(1, 'rgba(167, 243, 208, 0.075)')
+        ctx.globalAlpha = 0.55 + breath * 0.45
+        ctx.fillStyle = sanctuary
+        ctx.fillRect(0, 0, cW, cH)
+      } else if (state.mode === 'purify') {
+        let infectedCells = 0
+        for (let y = 0; y < BOARD_HEIGHT; y += 1) {
+          let infectedInRow = false
+          for (let x = 0; x < BOARD_WIDTH; x += 1) {
+            if (state.board[y]?.[x] === 'INF') {
+              infectedCells += 1
+              infectedInRow = true
+            }
+          }
+          if (infectedInRow) {
+            ctx.fillStyle = 'rgba(236, 72, 153, 0.075)'
+            ctx.fillRect(0, y * CELL_SIZE, cW, CELL_SIZE)
+          }
+        }
+        purifyPressure = clamp01(infectedCells / (BOARD_WIDTH * 7))
+      }
+      ctx.restore()
+    }
+
     // Cat rotating background in meme mode (subtle, behind grid)
-    if (state.useMemeBlocks && catImg.complete) {
+    if (!isClassic && state.useMemeBlocks && catImg.complete) {
       ctx.save()
       const cx = cW / 2, cy = cH / 2
       ctx.translate(cx, cy)
@@ -985,24 +1342,27 @@ export default function GameCanvas({ state, onTap, onTwoFingerTap, onDragBegin, 
 
     // Grid lines
     ctx.save()
-    ctx.strokeStyle = THEME_GRID[theme] ?? 'rgba(89, 105, 153, 0.2)'
-    const gridAlpha = (boardAlpha !== undefined)
+    ctx.strokeStyle = isClassic ? classicPalette.sec : modeStyle?.grid ?? THEME_GRID[theme] ?? 'rgba(89, 105, 153, 0.2)'
+    const gridAlpha = isClassic ? 0.22 : modeStyle ? modeStyle.gridAlpha : (boardAlpha !== undefined)
       ? Math.min(1, boardAlpha * 0.7)
       : (bgTheme ? 0.25 : 1)
     ctx.globalAlpha = gridAlpha
     for (let x = 0; x <= BOARD_WIDTH; x += 1) {
       ctx.beginPath()
-      ctx.moveTo(x * CELL_SIZE, 0)
-      ctx.lineTo(x * CELL_SIZE, BOARD_HEIGHT * CELL_SIZE)
+      const gridX = isClassic ? x * CELL_SIZE + 0.5 : x * CELL_SIZE
+      ctx.moveTo(gridX, 0)
+      ctx.lineTo(gridX, BOARD_HEIGHT * CELL_SIZE)
       ctx.stroke()
     }
     for (let y = 0; y <= BOARD_HEIGHT; y += 1) {
       ctx.beginPath()
-      ctx.moveTo(0, y * CELL_SIZE)
-      ctx.lineTo(BOARD_WIDTH * CELL_SIZE, y * CELL_SIZE)
+      const gridY = isClassic ? y * CELL_SIZE + 0.5 : y * CELL_SIZE
+      ctx.moveTo(0, gridY)
+      ctx.lineTo(BOARD_WIDTH * CELL_SIZE, gridY)
       ctx.stroke()
     }
     ctx.restore()
+    if (modeStyle) drawModeGridDetails(ctx, state.mode, state, cW, cH, CELL_SIZE)
 
     // Board cells
     state.board.forEach((row, y) => {
@@ -1019,7 +1379,7 @@ export default function GameCanvas({ state, onTap, onTwoFingerTap, onDragBegin, 
         } else if (cell === 'GBG') {
           drawCell(ctx, x * CELL_SIZE, y * CELL_SIZE, GBG_COLOR, 0.85, 4, 'GBG')
         } else {
-          if (state.useMemeBlocks) drawCatCell(ctx, x * CELL_SIZE, y * CELL_SIZE)
+          if (state.useMemeBlocks && !isClassic) drawCatCell(ctx, x * CELL_SIZE, y * CELL_SIZE)
           else drawCell(ctx, x * CELL_SIZE, y * CELL_SIZE, PIECES[cell].color, 1, 12, cell)
         }
       })
@@ -1069,7 +1429,7 @@ export default function GameCanvas({ state, onTap, onTwoFingerTap, onDragBegin, 
 
     // Synesthesia audio perimeter pulse
     const audioFreq = gameAudioController.getFrequencyData()
-    if (audioFreq.energy > 0.04) {
+    if (!isClassic && audioFreq.energy > 0.04) {
       ctx.save()
       const glowAlpha = Math.min(0.65, audioFreq.bass * 0.85 + audioFreq.energy * 0.3)
       ctx.strokeStyle = state.mode === GAME_MODE.CLASSIC ? '#3cbcfc' : '#00d4ff'
@@ -1109,7 +1469,7 @@ export default function GameCanvas({ state, onTap, onTwoFingerTap, onDragBegin, 
     // ── Active-piece boss effect overlays ─────────────────────────────────
     // 'poison'  → sickly green tint + skull dots
     // 'rotlock' → purple vine overlay
-    if (activePieceEffect === 'poison' || activePieceEffect === 'rotlock') {
+    if (!isClassic && (activePieceEffect === 'poison' || activePieceEffect === 'rotlock')) {
       const tNow = Date.now()
       const pulse = 0.5 + 0.5 * Math.sin(tNow / 260)
       state.current.matrix.forEach((row, py) => {
@@ -1194,11 +1554,11 @@ export default function GameCanvas({ state, onTap, onTwoFingerTap, onDragBegin, 
         }
       }
     }
-    if (effs.includes('effect_trails')) {
+    if (!isClassic && effs.includes('effect_trails')) {
       pushTrailFromCurrent()
       drawTrails()
     }
-    if (effs.includes('effect_holographic')) {
+    if (!isClassic && effs.includes('effect_holographic')) {
       const g = ctx.createLinearGradient(0, 0, cW, cH)
       g.addColorStop(0, 'rgba(0,255,255,0.08)')
       g.addColorStop(0.5, 'rgba(255,0,255,0.06)')
@@ -1210,7 +1570,7 @@ export default function GameCanvas({ state, onTap, onTwoFingerTap, onDragBegin, 
       ctx.globalAlpha = 1
       ctx.globalCompositeOperation = 'source-over'
     }
-    if (effs.includes('effect_retro_crt')) {
+    if (!isClassic && effs.includes('effect_retro_crt')) {
       // Scanlines
       ctx.globalAlpha = 0.08
       ctx.fillStyle = '#000'
@@ -1222,7 +1582,7 @@ export default function GameCanvas({ state, onTap, onTwoFingerTap, onDragBegin, 
       ctx.fillStyle = vg
       ctx.fillRect(0, 0, cW, cH)
     }
-    if (effs.includes('effect_gridpulse')) {
+    if (!isClassic && effs.includes('effect_gridpulse')) {
       const a = 0.03 + 0.03 * (0.5 + 0.5 * Math.sin(pulseRef.current * 0.9))
       ctx.save()
       ctx.globalAlpha = a
@@ -1231,7 +1591,7 @@ export default function GameCanvas({ state, onTap, onTwoFingerTap, onDragBegin, 
       for (let y = 0; y <= BOARD_HEIGHT; y += 1) { ctx.beginPath(); ctx.moveTo(0, y * CELL_SIZE); ctx.lineTo(BOARD_WIDTH * CELL_SIZE, y * CELL_SIZE); ctx.stroke() }
       ctx.restore()
     }
-    if (effs.includes('effect_sparkles')) {
+    if (!isClassic && effs.includes('effect_sparkles')) {
       ctx.save()
       const seed = Math.floor(pulseRef.current * 10)
       const step = 24
@@ -1248,7 +1608,7 @@ export default function GameCanvas({ state, onTap, onTwoFingerTap, onDragBegin, 
     }
 
     // Zone ambient glow overlay (default themes only)
-    if (state.zoneActive && !isCustomTheme) {
+    if (!isClassic && state.zoneActive && !isCustomTheme) {
       const hue = 200 + (1 - state.zoneTimer / ZONE_DURATION_MS) * 60
       ctx.save()
       ctx.globalAlpha = 0.06 + 0.04 * Math.sin(Date.now() / 180)
@@ -1268,7 +1628,7 @@ export default function GameCanvas({ state, onTap, onTwoFingerTap, onDragBegin, 
     }
 
     // ── Vignette + scanlines for default (classic/neon) theme ────────────
-    if (!isCustomTheme && !isLightTheme) {
+    if (!isClassic && !isCustomTheme && !isLightTheme) {
       // Vignette
       ctx.save()
       const vig = ctx.createRadialGradient(
@@ -1289,7 +1649,7 @@ export default function GameCanvas({ state, onTap, onTwoFingerTap, onDragBegin, 
     }
 
     // Particles
-    state.particles.forEach((p) => {
+    if (!isClassic) state.particles.forEach((p) => {
       const maxTtl = p.maxTtl ?? 240
       const alpha = Math.max(0, p.ttl / maxTtl)
       const px = p.x * CELL_SIZE
@@ -1306,7 +1666,7 @@ export default function GameCanvas({ state, onTap, onTwoFingerTap, onDragBegin, 
     })
 
     // Floating text labels (T-SPIN DOUBLE etc.)
-    if (state.floatingTexts) {
+    if (!isClassic && state.floatingTexts) {
       state.floatingTexts.forEach((ft) => {
         const alpha = Math.max(0, ft.ttl / ft.maxTtl)
         const fy = ft.y * CELL_SIZE
@@ -1342,6 +1702,24 @@ export default function GameCanvas({ state, onTap, onTwoFingerTap, onDragBegin, 
       })
     }
 
+    if (modeStyle) drawModeFrame(ctx, state.mode, state, cW, cH, CELL_SIZE, purifyPressure)
+
+    if (isClassic) {
+      ctx.save()
+      const border = 2
+      ctx.fillStyle = classicPalette.sec
+      ctx.fillRect(0, 0, cW, border)
+      ctx.fillRect(0, cH - border, cW, border)
+      ctx.fillRect(0, 0, border, cH)
+      ctx.fillRect(cW - border, 0, border, cH)
+      ctx.fillStyle = classicPalette.prim
+      ctx.fillRect(border, border, cW - border * 2, border)
+      ctx.fillRect(border, cH - border * 2, cW - border * 2, border)
+      ctx.fillRect(border, border, border, cH - border * 2)
+      ctx.fillRect(cW - border * 2, border, border, cH - border * 2)
+      ctx.restore()
+    }
+
     ctx.restore()
   }, [state, theme, colorMode, bgTheme, renderQuality, cellSize])
 
@@ -1372,7 +1750,8 @@ export default function GameCanvas({ state, onTap, onTwoFingerTap, onDragBegin, 
         // Cancel any in-progress single-finger drag to prevent ghost left/hard-drop inputs
         const prev = touchRef.current
         touchRef.current = null
-        if (prev?.dir && prev.dir !== 'up') onDragEnd?.(prev.dir)
+        clearHorizontalHold()
+        if (prev?.dir && prev.dir !== 'up' && prev.dir !== 'horizontal') onDragEnd?.(prev.dir)
         return  // Don't start a new single-finger tracking session for 2nd+ finger
       }
     }
@@ -1434,28 +1813,23 @@ export default function GameCanvas({ state, onTap, onTwoFingerTap, onDragBegin, 
 
       // Horizontal gesture initiated
       start.dir = 'horizontal'
-      start.lastStepX = event.clientX
       const initialDir = totalDx > 0 ? 'right' : 'left'
-      onDragBegin(initialDir)
-      onDragEnd(initialDir)
+      if (callbacksRef.current?.onSwipeStep) callbacksRef.current.onSwipeStep(initialDir)
+      else {
+        callbacksRef.current?.onDragBegin?.(initialDir)
+        callbacksRef.current?.onDragEnd?.(initialDir)
+      }
+      horizontalHoldTimerRef.current = setTimeout(() => {
+        horizontalHoldTimerRef.current = null
+        if (touchRef.current !== start || activePointersRef.current.size >= 2) return
+        activeSwipeHoldRef.current = initialDir
+        if (callbacksRef.current?.onSwipeHold) callbacksRef.current.onSwipeHold(initialDir)
+        else callbacksRef.current?.onDragBegin?.(initialDir)
+      }, HORIZONTAL_HOLD_MS)
       return
     }
 
-    // Continuous column-by-column dragging when moving horizontally
-    if (start.dir === 'horizontal') {
-      const colStepPx = Math.max(16, cellSize * 0.75)
-      const deltaX = event.clientX - start.lastStepX
-      if (Math.abs(deltaX) >= colStepPx) {
-        const steps = Math.trunc(deltaX / colStepPx)
-        const dir = steps > 0 ? 'right' : 'left'
-        const count = Math.min(4, Math.abs(steps))
-        for (let i = 0; i < count; i++) {
-          onDragBegin(dir)
-          onDragEnd(dir)
-        }
-        start.lastStepX += steps * colStepPx
-      }
-    }
+    // Horizontal movement after the first step is ignored; holding initiates repeat.
   }
 
   const handlePointerUp = (event) => {
@@ -1466,6 +1840,7 @@ export default function GameCanvas({ state, onTap, onTwoFingerTap, onDragBegin, 
     }
     const start = touchRef.current
     touchRef.current = null
+    clearHorizontalHold()
     if (!start) return
 
     if (start.dir === null) {
@@ -1493,8 +1868,6 @@ export default function GameCanvas({ state, onTap, onTwoFingerTap, onDragBegin, 
     if (start.dir === 'up') return   // up swipe: action was fired in onDragBegin, nothing to release
 
     if (start.dir === 'horizontal') {
-      onDragEnd('left')
-      onDragEnd('right')
       return
     }
 
@@ -1506,10 +1879,9 @@ export default function GameCanvas({ state, onTap, onTwoFingerTap, onDragBegin, 
     if (activePointersRef.current.size < 2) twoFingerRef.current = null
     const start = touchRef.current
     touchRef.current = null
+    clearHorizontalHold()
     if (!start || start.dir === null || start.dir === 'up') return
     if (start.dir === 'horizontal') {
-      onDragEnd('left')
-      onDragEnd('right')
       return
     }
     onDragEnd(start.dir)

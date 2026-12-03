@@ -50,7 +50,13 @@ function ControlBtn({ btn, onPress, onRelease }) {
   )
 }
 
-export default function TouchControls({ onPress, onRelease }) {
+export default function TouchControls({ onPress, onRelease, classicMode = false, hideExtra = false }) {
+  const showClassicControls = classicMode || hideExtra
+  const leftButtons = showClassicControls ? LEFT_BTNS.filter(btn => btn.key !== 'hardDrop') : LEFT_BTNS
+  const rightButtons = showClassicControls
+    ? RIGHT_BTNS.filter(btn => btn.key === 'rotateCCW' || btn.key === 'rotateCW')
+    : RIGHT_BTNS
+
   return (
     <div
       className="touch-controls"
@@ -59,12 +65,12 @@ export default function TouchControls({ onPress, onRelease }) {
       onTouchStart={(e) => e.stopPropagation()}
     >
       <div className="touch-left">
-        {LEFT_BTNS.map(btn => (
+        {leftButtons.map(btn => (
           <ControlBtn key={btn.key} btn={btn} onPress={onPress} onRelease={onRelease} />
         ))}
       </div>
       <div className="touch-right">
-        {RIGHT_BTNS.map(btn => (
+        {rightButtons.map(btn => (
           <ControlBtn key={btn.key} btn={btn} onPress={onPress} onRelease={onRelease} />
         ))}
       </div>

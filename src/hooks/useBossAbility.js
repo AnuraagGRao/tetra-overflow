@@ -56,18 +56,31 @@ export function useBossAbility({ bossId, engine, state, linesThisLevel, isActive
   const attackStartRef = useRef(null)
   const attackTotalRef = useRef(null)
 
-  // Clear timers on unmount or boss change
+  // Clear timers & stale combat state on unmount, boss change, or deactivation
   useEffect(() => {
+    if (!isActive) {
+      linesRef.current = 0
+      piecesPlacedRef.current = 0
+      setMirrorControls(false)
+      setHideNextCount(0)
+      setRotationLocked(false)
+      setFogRows(false)
+      setConstrictionCols(0)
+      setSpeedBoostActive(false)
+      setAbilityActive(false)
+      setAbilityLabel('')
+    }
     return () => {
       clearTimeout(mirrorTimerRef.current)
       clearTimeout(fogTimerRef.current)
       clearInterval(whirlTimerRef.current)
       clearInterval(tremorTimerRef.current)
+      clearTimeout(speedTimerRef.current)
       cancelAnimationFrame(colorRafRef.current)
       clearInterval(attackTickRef.current)
       clearTimeout(toastTimerRef.current)
     }
-  }, [bossId])
+  }, [bossId, isActive])
 
   // ── Gemini: Mirror Controls ────────────────────────────────────────────────
   useEffect(() => {
