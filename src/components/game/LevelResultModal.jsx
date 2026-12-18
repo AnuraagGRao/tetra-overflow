@@ -54,7 +54,7 @@ export default function LevelResultModal({
               textShadow: `0 0 30px ${accentColor}88`,
             }}
           >
-            {title || '✓ CLEARED'}
+            {title || 'Cleared'}
           </div>
 
           {subtitle && (
@@ -200,7 +200,6 @@ export default function LevelResultModal({
           boxShadow: `0 0 48px ${accentColor}22`,
         }}
       >
-        <div style={{ fontSize: '2.2rem', marginBottom: 8 }}>☠</div>
         <div style={{ fontSize: '0.55rem', color: '#ff5b66', letterSpacing: '0.3em', marginBottom: 8 }}>
           {title || 'SIGNAL COLLAPSE'}
         </div>

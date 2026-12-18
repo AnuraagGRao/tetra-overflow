@@ -246,7 +246,7 @@ function CreateScreen({ onCreate }) {
       <motion.button
         whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
         disabled={busy} onClick={handle}
-        style={{ background: 'linear-gradient(135deg,#f97316,#ef4444)', border: 'none', color: '#fff', borderRadius: 10, padding: '12px 28px', fontSize: '0.88rem', fontWeight: 700, letterSpacing: '0.14em', cursor: busy ? 'wait' : 'pointer', fontFamily: 'inherit', opacity: busy ? 0.7 : 1 }}
+        style={{ background: '#f97316', border: 'none', color: '#111827', borderRadius: 8, padding: '12px 28px', fontSize: '0.88rem', fontWeight: 700, cursor: busy ? 'wait' : 'pointer', fontFamily: 'inherit', opacity: busy ? 0.7 : 1 }}
       >
         {busy ? 'CREATING…' : 'CREATE LOBBY'}
       </motion.button>
@@ -287,7 +287,7 @@ function JoinScreen({ onJoin, initialCode = '' }) {
       <motion.button
         whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
         type="submit" disabled={busy || code.length < 6}
-        style={{ background: 'linear-gradient(135deg,#00d4ff,#0066ff)', border: 'none', color: '#fff', borderRadius: 10, padding: '11px 26px', fontSize: '0.88rem', fontWeight: 700, letterSpacing: '0.14em', cursor: busy ? 'wait' : 'pointer', fontFamily: 'inherit', opacity: (busy || code.length < 6) ? 0.6 : 1 }}
+        style={{ background: '#00d4ff', border: 'none', color: '#071018', borderRadius: 8, padding: '11px 26px', fontSize: '0.88rem', fontWeight: 700, cursor: busy ? 'wait' : 'pointer', fontFamily: 'inherit', opacity: (busy || code.length < 6) ? 0.6 : 1 }}
       >
         {busy ? 'JOINING…' : 'JOIN'}
       </motion.button>
@@ -401,7 +401,7 @@ function WaitingRoom({ lobby, isHost, onStart, onLeave, onBestOfChange, selfUid,
                     : null
           return (
           <div key={p.uid} style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 8, padding: '8px 12px' }}>
-            <div style={{ width: 28, height: 28, borderRadius: '50%', background: i === 0 ? 'linear-gradient(135deg,#f97316,#ef4444)' : 'linear-gradient(135deg,#00d4ff,#a855f7)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', fontWeight: 900, flexShrink: 0 }}>
+            <div style={{ width: 28, height: 28, borderRadius: '50%', background: i === 0 ? '#f97316' : '#00d4ff', color: '#071018', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', fontWeight: 900, flexShrink: 0 }}>
               {p.displayName[0].toUpperCase()}
             </div>
             <span style={{ flex: 1, fontSize: '0.82rem', color: '#ddd', letterSpacing: '0.06em', display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -432,7 +432,7 @@ function WaitingRoom({ lobby, isHost, onStart, onLeave, onBestOfChange, selfUid,
             onClick={() => setShowFriends(v => !v)}
             style={{ width: '100%', background: 'rgba(168,85,247,0.08)', border: '1px solid rgba(168,85,247,0.25)', color: '#c084fc', borderRadius: 8, padding: '8px 14px', fontSize: '0.65rem', letterSpacing: '0.12em', cursor: 'pointer', fontFamily: 'inherit', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
           >
-            <span>👥 INVITE FRIENDS</span>
+            <span>Invite friends</span>
             <span style={{ color: '#a855f7' }}>{showFriends ? '▲' : '▼'}</span>
           </button>
           <AnimatePresence>
@@ -1285,7 +1285,7 @@ export default function MultiplayerPage() {
                 fontSize: '0.62rem', padding: '2px 8px', borderRadius: 6, fontFamily: 'inherit'
               }}
             >
-              ⚡ {myState?.zoneActive ? `${Math.ceil((myState?.zoneTimer || 0)/1000)}s` : 'ZONE'}
+              {myState?.zoneActive ? `Zone ${Math.ceil((myState?.zoneTimer || 0)/1000)}s` : 'Zone'}
             </button>
           )}
           {showAudioControls && (
@@ -1299,7 +1299,7 @@ export default function MultiplayerPage() {
           {showAudioControls && (
             <button onClick={toggleMute} title={muted ? 'Unmute (M)' : 'Mute (M)'}
               style={{ background: 'none', border: '1px solid rgba(255,255,255,0.15)', color: muted ? '#444' : '#999', cursor: 'pointer', fontSize: '0.7rem', padding: '4px 8px', borderRadius: 4, fontFamily: 'inherit' }}>
-              {muted ? '🔇' : '🔊'}
+              {muted ? 'Unmute' : 'Mute'}
             </button>
           )}
         </div>
@@ -1349,7 +1349,7 @@ export default function MultiplayerPage() {
               style={{ position: 'relative', background: 'none', border: '1px solid rgba(255,255,255,0.12)', color: '#888', borderRadius: 6, padding: '3px 8px', cursor: 'pointer', fontSize: '0.62rem', fontFamily: 'inherit', letterSpacing: '0.1em' }}
               title="Friends"
             >
-              👥 Friends
+              Friends
               {friendRequests.length > 0 && (
                 <span style={{ position: 'absolute', top: -6, right: -6, background: '#ef4444', color: '#000', borderRadius: 10, padding: '0 5px', fontSize: '0.55rem', border: '1px solid #000' }}>{Math.min(99, friendRequests.length)}</span>
               )}
@@ -1450,7 +1450,7 @@ export default function MultiplayerPage() {
               style={{ flex: 1, display: 'flex', flexDirection: 'column', position: 'relative', overflow: 'hidden' }}>
 
               {/* HUD bar */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: hudSizing.hudPadding, background: 'rgba(0,0,0,0.7)', flexShrink: 0, backdropFilter: 'blur(6px)', gap: isLandscape ? 4 : 8 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: hudSizing.hudPadding, background: 'rgba(0,0,0,0.7)', flexShrink: 0, gap: isLandscape ? 4 : 8 }}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: isLandscape ? 0.5 : 1, minWidth: 68, fontSize: hudSizing.isMobile ? (isLandscape ? '0.52rem' : '0.62rem') : '0.85rem' }}>
                   <span style={{ color: '#666', letterSpacing: '0.1em', lineHeight: 1 }}>RND {currentRound}/{bestOf}</span>
                   <span style={{ color: '#444', letterSpacing: '0.08em', lineHeight: 1 }}>
@@ -1478,8 +1478,8 @@ export default function MultiplayerPage() {
                 </div>
                 <div style={{ display: 'flex', gap: isLandscape ? 2 : 4, alignItems: 'center' }}>
                   {/* Removed top focus toggle per request */}
-                  <button onClick={toggleMute} style={{ background: 'none', border: '1px solid rgba(255,255,255,0.18)', color: muted ? '#444' : '#888', cursor: 'pointer', fontSize: hudSizing.statsLabel, padding: isLandscape ? '1px 4px' : '2px 6px', borderRadius: 4, fontFamily: 'inherit' }}>
-                    {muted ? '🔇' : '🔊'}
+                  <button onClick={toggleMute} aria-label={muted ? 'Unmute' : 'Mute'} style={{ background: 'none', border: '1px solid rgba(255,255,255,0.18)', color: muted ? '#444' : '#888', cursor: 'pointer', fontSize: hudSizing.statsLabel, padding: isLandscape ? '1px 4px' : '2px 6px', borderRadius: 4, fontFamily: 'inherit' }}>
+                    {muted ? 'Unmute' : 'Mute'}
                   </button>
                 </div>
               </div>
@@ -1670,7 +1670,6 @@ export default function MultiplayerPage() {
             <motion.div key="round-end" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
               style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem' }}>
               <div style={{ textAlign: 'center', background: '#10101c', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 16, padding: '2rem 2.5rem', maxWidth: 320 }}>
-                <div style={{ fontSize: '2rem', marginBottom: 6 }}>{roundResult?.won ? '🏆' : '💀'}</div>
                 <div style={{ fontSize: '0.5rem', color: '#777', letterSpacing: '0.3em', marginBottom: 4 }}>ROUND {currentRound}</div>
                 <div style={{ fontSize: '1.1rem', fontWeight: 900, letterSpacing: '0.14em', color: roundResult?.won ? '#22c55e' : '#f87171', marginBottom: '1.4rem' }}>
                   {roundResult?.won ? 'ROUND WIN' : 'ROUND LOST'}
@@ -1708,7 +1707,6 @@ export default function MultiplayerPage() {
             <motion.div key="result" initial={{ opacity: 0 }} animate={{ opacity: 1 }}
               style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem' }}>
               <div style={{ textAlign: 'center', background: '#10101c', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 16, padding: '2rem 2.5rem', maxWidth: 340 }}>
-                <div style={{ fontSize: '2.4rem', marginBottom: 6 }}>{roundResult?.matchWinner === user?.uid ? '🏆' : '💀'}</div>
                 <div style={{ fontSize: '0.5rem', color: '#777', letterSpacing: '0.3em', marginBottom: 6 }}>MATCH COMPLETE</div>
                 <div style={{ fontSize: '1.2rem', fontWeight: 900, letterSpacing: '0.16em', color: roundResult?.matchWinner === user?.uid ? '#22c55e' : '#f87171', marginBottom: '1.6rem' }}>
                   {roundResult?.matchWinner === user?.uid ? 'VICTORY' : 'DEFEATED'}
@@ -1823,7 +1821,7 @@ export default function MultiplayerPage() {
                         <div style={{ padding: '0.9rem', textAlign: 'center', color: '#666', fontSize: '0.7rem' }}>No friends yet</div>
                       ) : friends.map((f, i) => (
                         <div key={f.uid || i} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 10px', borderBottom: i < friends.length - 1 ? '1px solid rgba(255,255,255,0.06)' : 'none' }}>
-                          <div style={{ width: 28, height: 28, borderRadius: '50%', background: 'linear-gradient(135deg,#00d4ff44,#a855f744)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', fontWeight: 700 }}>
+                          <div style={{ width: 28, height: 28, borderRadius: '50%', background: 'rgba(0,212,255,0.16)', color: '#00d4ff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', fontWeight: 700 }}>
                             {(f.displayName || '?')[0].toUpperCase()}
                           </div>
                           <div style={{ flex: 1, color: '#ddd', fontSize: '0.78rem' }}>{f.displayName || f.uid?.slice(0,8)}</div>

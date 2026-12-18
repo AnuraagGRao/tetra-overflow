@@ -227,7 +227,6 @@ export default function ZodiacLevelPage() {
             border: `1px solid ${boss.color}`,
             borderRadius: 16,
             padding: '2rem',
-            backdropFilter: 'blur(12px)',
             boxShadow: `0 0 32px ${boss.color}33`,
             boxSizing: 'border-box',
           }}
@@ -308,7 +307,7 @@ export default function ZodiacLevelPage() {
                 type="button"
                 onClick={() => navigate(`/s2/${nextBossId}`, { replace: true })}
                 style={{
-                  background: 'linear-gradient(90deg,#22d3ee,#a855f7)',
+                  background: '#00d4ff',
                   border: 'none',
                   color: '#000',
                   borderRadius: 8,
@@ -501,7 +500,7 @@ export default function ZodiacLevelPage() {
                   fontFamily: 'monospace',
                 }}
               >
-                ⚡ {bossAbility.abilityToast}
+                {bossAbility.abilityToast}
               </motion.div>
             )}
           </AnimatePresence>

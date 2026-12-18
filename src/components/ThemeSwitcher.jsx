@@ -10,10 +10,12 @@ export default function ThemeSwitcher() {
           key={t.id}
           type="button"
           className={`theme-btn${theme === t.id ? ' active' : ''}`}
+          aria-label={`Use ${t.label} theme`}
+          aria-pressed={theme === t.id}
           title={t.label}
           onClick={() => setTheme(t.id)}
         >
-          {t.emoji}
+          {t.shortLabel}
         </button>
       ))}
     </div>

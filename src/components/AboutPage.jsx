@@ -28,11 +28,11 @@ export default function AboutPage({ onClose, installPrompt, onInstall }) {
         <div className="about-logo">
           Tetr<span className="about-logo-i">a</span> O<span className="about-logo-i">v</span>erflow
         </div>
-        <div className="about-tagline">Mobile-first Tetris PWA</div>
+        <div className="about-tagline">Tetris for touch and keyboard</div>
 
         {/* Dev card */}
         <div className="about-dev-card">
-          <div className="about-avatar">👾</div>
+          <div className="about-avatar" aria-hidden="true">AR</div>
           <div className="about-dev-info">
             <div className="about-dev-name">Anuraag G Rao</div>
             <div className="about-dev-role">Developer &amp; Designer</div>
@@ -40,12 +40,12 @@ export default function AboutPage({ onClose, installPrompt, onInstall }) {
         </div>
 
         <p className="about-desc">
-          Swipe mechanics, mobile-friendly UI, and a curated set of solo modes. Built with React and the Web Audio API, Tetra Overflow delivers a premium Tetris experience right in your browser. No ads, no distractions — just pure, unadulterated block-dropping fun.
+          Tetra Overflow Ultra is a browser-based Tetris game with touch and keyboard controls, several solo modes, and a story campaign.
         </p>
 
         {/* Solo Modes (concise) */}
         <div style={{ border: '1px solid rgba(255,255,255,0.08)', borderRadius: 10, padding: '10px 12px', margin: '10px 0' }}>
-          <div style={{ fontSize: '0.6rem', letterSpacing: '0.2em', color: '#00d4ff', marginBottom: 6, textTransform: 'uppercase' }}>Solo Modes</div>
+          <div style={{ fontSize: '0.75rem', color: '#00d4ff', marginBottom: 6 }}>Solo modes</div>
           {[ 
             { label: 'Normal',   desc: 'Classic free-play. Chase high score and lines.' },
             { label: 'Sprint',   desc: 'Clear 40 lines as fast as possible.' },
@@ -63,10 +63,10 @@ export default function AboutPage({ onClose, installPrompt, onInstall }) {
 
         {/* Install box */}
         <div className="about-install-box">
-          <div className="about-install-title">📲 Install App</div>
+          <div className="about-install-title">Install app</div>
 
           {installed ? (
-            <div className="about-installed">✓ App is installed — enjoy!</div>
+            <div className="about-installed">App is installed.</div>
           ) : isIOS() ? (
             <ol className="about-ios-steps">
               <li>
@@ -83,7 +83,7 @@ export default function AboutPage({ onClose, installPrompt, onInstall }) {
             </ol>
           ) : installPrompt ? (
             <button className="about-install-btn" onClick={handleInstall}>
-              ⬇ Install on this device
+              Install on this device
             </button>
           ) : (
             <div className="about-no-prompt">
@@ -95,9 +95,9 @@ export default function AboutPage({ onClose, installPrompt, onInstall }) {
         </div>
         {/* Support the Dev */}
         <div className="about-install-box" style={{ marginTop: 12 }}>
-          <div className="about-install-title">🙏 Support the Dev</div>
+          <div className="about-install-title">Support the developer</div>
           <div style={{ fontSize: '0.7rem', color: '#7c8aa5', lineHeight: 1.5, marginBottom: 10 }}>
-            If you enjoy Tetra Overflow Ultra, you can support future updates via PayPal or Google Pay (UPI).
+            Support future updates with PayPal or Google Pay (UPI).
           </div>
           {/* PayPal */}
           <a
@@ -105,7 +105,6 @@ export default function AboutPage({ onClose, installPrompt, onInstall }) {
             target="_blank" rel="noopener noreferrer"
             style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', background: 'rgba(0,112,243,0.08)', border: '1px solid rgba(0,112,243,0.3)', borderRadius: 8, textDecoration: 'none', marginBottom: 10 }}
           >
-            <span style={{ fontSize: '1.2rem' }}>🅿</span>
             <div>
               <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#60a5fa', letterSpacing: '0.08em' }}>PayPal</div>
               <div style={{ fontSize: '0.58rem', color: '#556' }}>paypal.me/RadiCalzMad</div>
@@ -114,7 +113,6 @@ export default function AboutPage({ onClose, installPrompt, onInstall }) {
           </a>
           {/* Google Pay (UPI) */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', background: 'rgba(52,168,83,0.10)', border: '1px solid rgba(52,168,83,0.35)', borderRadius: 8 }}>
-            <span style={{ fontSize: '1.2rem' }}>🅖</span>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#34d399', letterSpacing: '0.08em' }}>Google Pay (UPI)</div>
               <div style={{ fontSize: '0.58rem', color: '#7c8aa5', overflow: 'hidden', textOverflow: 'ellipsis' }}>{GPay_UPI}</div>
@@ -142,11 +140,11 @@ export default function AboutPage({ onClose, installPrompt, onInstall }) {
               }}
               disabled={!GPay_UPI}
               style={{ background: 'rgba(52,168,83,0.15)', border: '1px solid rgba(52,168,83,0.45)', color: '#34d399', borderRadius: 8, padding: '6px 10px', fontSize: '0.62rem', cursor: GPay_UPI ? 'pointer' : 'not-allowed', fontFamily: 'inherit', letterSpacing: '0.08em' }}
-            >{copied ? '✓ Copied' : 'Copy UPI'}</button>
+            >{copied ? 'Copied' : 'Copy UPI'}</button>
             <a
               href={gpayUrl || undefined}
               onClick={(e) => { if (!gpayUrl) e.preventDefault() }}
-              style={{ marginLeft: 6, background: 'linear-gradient(135deg,#34d399,#22c55e)', border: 'none', color: '#000', borderRadius: 8, padding: '7px 10px', fontSize: '0.62rem', textDecoration: 'none', cursor: gpayUrl ? 'pointer' : 'not-allowed', opacity: gpayUrl ? 1 : 0.6, fontWeight: 700, letterSpacing: '0.08em' }}
+              style={{ marginLeft: 6, background: '#34d399', border: 'none', color: '#000', borderRadius: 8, padding: '7px 10px', fontSize: '0.62rem', textDecoration: 'none', cursor: gpayUrl ? 'pointer' : 'not-allowed', opacity: gpayUrl ? 1 : 0.6, fontWeight: 700 }}
             >Pay with GPay</a>
           </div>
         </div>

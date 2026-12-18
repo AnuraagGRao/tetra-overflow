@@ -43,7 +43,7 @@ function SWUpdateBanner({ onReload, onHardRefresh }) {
         boxShadow: '0 -4px 24px #0007',
       }}
     >
-      <span>New update available — reload for best experience and updated app icon.</span>
+      <span>An update is available. Reload to use the latest version.</span>
       <button style={{ marginLeft: 24, padding: '6px 22px', fontWeight: 600, borderRadius: 4, outline: 'none', border: 'none', background: '#ffd02a', color: '#111', cursor: 'pointer', fontSize: 16 }} onClick={onReload}>Reload</button>
       <button style={{ marginLeft: 10, padding: '6px 16px', fontWeight: 600, borderRadius: 4, outline: 'none', border: '1px solid #ffd02a', background: 'transparent', color: '#ffd02a', cursor: 'pointer', fontSize: 14 }} onClick={onHardRefresh}>Clear Cache + Reload</button>
     </div>
@@ -1498,7 +1498,7 @@ export default function App({ defaultMode = null } = {}) {
 
   const renderInstallBanner = () => showInstallBanner ? (
     <div className="pwa-install-banner">
-      <span className="pwa-install-text">📲 Add Tetra Overflow Ultra to your home screen for the best experience</span>
+      <span className="pwa-install-text">Add Tetra Overflow Ultra to your home screen</span>
       <div className="pwa-install-actions">
         <button type="button" className="pwa-install-btn" onClick={handleInstall}>Install</button>
         <button type="button" className="pwa-dismiss-btn" onClick={handleDismissInstall}>✕</button>
@@ -1731,23 +1731,23 @@ export default function App({ defaultMode = null } = {}) {
         if (isAllClear) {
           if (sfxOn) playAllClearSFX(theme)
           doVibrate([30, 10, 30, 10, 30, 10, 80])
-          if (ns.mode !== GAME_MODE.CLASSIC) spawnPopup('✨ ALL CLEAR!', '#facc15')
+          if (ns.mode !== GAME_MODE.CLASSIC) spawnPopup('ALL CLEAR', '#facc15')
           playedClearCue = true
         } else if (spinType === 'tSpin' || spinType === 'allSpin') {
           if (sfxOn) playTSpinSFX(theme)
           doVibrate([20, 15, 40])
           const TSPIN_LABELS = { 0: 'T-SPIN', 1: 'T-SPIN SINGLE', 2: 'T-SPIN DOUBLE', 3: 'T-SPIN TRIPLE' }
-          if (ns.mode !== GAME_MODE.CLASSIC) spawnPopup(`🌀 ${TSPIN_LABELS[lines] || 'T-SPIN TRIPLE'}`, '#a855f7')
+          if (ns.mode !== GAME_MODE.CLASSIC) spawnPopup(TSPIN_LABELS[lines] || 'T-SPIN TRIPLE', '#00d4ff')
           playedClearCue = true
         } else if (spinType === 'tSpinMini') {
           if (sfxOn) playTSpinSFX(theme)
           doVibrate([20, 15, 40])
-          if (ns.mode !== GAME_MODE.CLASSIC) spawnPopup('🌀 T-SPIN MINI', '#c084fc')
+          if (ns.mode !== GAME_MODE.CLASSIC) spawnPopup('T-SPIN MINI', '#00d4ff')
           playedClearCue = true
         } else if (lines === 4) {
           if (sfxOn) playTetrisSFX(theme)
           doVibrate([30, 10, 30, 10, 30, 10, 80])
-          if (ns.mode !== GAME_MODE.CLASSIC) spawnPopup('🟦 TETRIS!', '#00d4ff')
+          if (ns.mode !== GAME_MODE.CLASSIC) spawnPopup('TETRIS', '#00d4ff')
           playedClearCue = true
         } else if (lines > 0) {
           if (sfxOn) playLineClearSFX(theme)
@@ -2298,20 +2298,20 @@ export default function App({ defaultMode = null } = {}) {
     if (!s.gameOver) return null
     if (s.mode === GAME_MODE.ZEN) return null  // zen never shows game-over
     let title = 'GAME OVER'
-    if (isVersus) title = isP2 ? (s.gameOverReason === 'win' ? '🏆 P2 WINS' : '💀 P2 LOST') : (s.gameOverReason === 'win' ? '🏆 P1 WINS' : '💀 P1 LOST')
-    else if (s.mode === GAME_MODE.SPRINT && s.gameOverReason === 'complete') title = '🏁 SPRINT DONE'
-    else if (s.mode === GAME_MODE.EASY && s.gameOverReason === 'complete') title = '🟢 EASY CLEAR!'
-    else if (s.gameOverReason === 'timeout') title = "⏱ TIME'S UP"
-    else if (s.gameOverReason === 'topout') title = '💀 GAME OVER'
+    if (isVersus) title = isP2 ? (s.gameOverReason === 'win' ? 'P2 wins' : 'P2 lost') : (s.gameOverReason === 'win' ? 'P1 wins' : 'P1 lost')
+    else if (s.mode === GAME_MODE.SPRINT && s.gameOverReason === 'complete') title = 'Sprint complete'
+    else if (s.mode === GAME_MODE.EASY && s.gameOverReason === 'complete') title = 'Easy clear'
+    else if (s.gameOverReason === 'timeout') title = "Time's up"
+    else if (s.gameOverReason === 'topout') title = 'Game over'
     return (
       <div className="overlay">
         <div className="overlay-title">{title}</div>
-        {newHigh && !isP2 && <div className="overlay-new-high">🏆 New Best!</div>}
+        {newHigh && !isP2 && <div className="overlay-new-high">New best</div>}
         <div className="overlay-sub">Score: {s.score.toLocaleString()}</div>
         {s.mode === GAME_MODE.SPRINT && <div className="overlay-sub">Time: {fmtElapsed(s.elapsedTime)}</div>}
-        {s.mode === GAME_MODE.EASY && <div className="overlay-sub">{s.gameOverReason === 'complete' ? `🟢 All ${EASY_SPRINT_LINES} lines cleared!` : `Lines: ${s.lines}`}</div>}
+        {s.mode === GAME_MODE.EASY && <div className="overlay-sub">{s.gameOverReason === 'complete' ? `All ${EASY_SPRINT_LINES} lines cleared` : `Lines: ${s.lines}`}</div>}
         {s.mode === GAME_MODE.PURIFY && <div className="overlay-sub">Purified: {s.blocksPurified} blocks</div>}
-        {s.mode === GAME_MODE.ULTIMATE && <div className="overlay-sub">🗼 Floor {s.towerFloor} reached!</div>}
+        {s.mode === GAME_MODE.ULTIMATE && <div className="overlay-sub">Floor {s.towerFloor} reached</div>}
         <div className="overlay-sub">Lv {s.level} · {s.lines} lines</div>
         {coinDelta > 0 && <div className="overlay-sub" style={{ color: '#eab308' }}>+{coinDelta} Coins</div>}
         {!isP2 && <button type="button" className="overlay-restart" onClick={() => startGame(gameMode)}>Play Again</button>}
@@ -2348,12 +2348,12 @@ export default function App({ defaultMode = null } = {}) {
           <button type="button"
             onClick={handleMusicMuteToggle}
             style={{ background: musicManager?.isMuted?.() ? 'rgba(255,60,60,0.10)' : 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.18)', color: musicManager?.isMuted?.() ? '#ff6666' : '#ccc', borderRadius: 6, padding: '5px 12px', fontSize: '0.72rem', cursor: 'pointer', fontFamily: 'inherit' }}>
-            {musicManager?.isMuted?.() ? '🔇 Muted' : '🔊 Mute'}
+            {musicManager?.isMuted?.() ? 'Muted' : 'Mute'}
           </button>
           <button type="button"
             onClick={() => setShowSettings(true)}
             style={{ background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.18)', color: '#ccc', borderRadius: 6, padding: '5px 14px', fontSize: '0.72rem', cursor: 'pointer', fontFamily: 'inherit', letterSpacing: '0.1em' }}>
-            ⚙ Settings
+            Settings
           </button>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -2364,7 +2364,7 @@ export default function App({ defaultMode = null } = {}) {
             style={{ width: 180 }} />
         </div>
       </div>
-      <button type="button" className="overlay-restart" onClick={handlePauseToggle}>▶ Resume</button>
+      <button type="button" className="overlay-restart" onClick={handlePauseToggle}>Resume</button>
     </div>
   ) : null
 
@@ -2392,10 +2392,7 @@ export default function App({ defaultMode = null } = {}) {
                 fontWeight: 900,
                 letterSpacing: '0.22em',
                 textTransform: 'uppercase',
-                background: 'linear-gradient(135deg, #ffd700, #ff8c00, #00ffff)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-                filter: 'drop-shadow(0 0 16px rgba(255, 215, 0, 0.75))',
+                color: '#facc15',
                 marginBottom: 4,
               }}>
               {s.zoneEndResult.name}
@@ -2410,7 +2407,7 @@ export default function App({ defaultMode = null } = {}) {
                 initial={{ scaleX: 1, opacity: 0.9 }}
                 animate={{ scaleX: 0, opacity: 0 }}
                 transition={{ delay: 0.3 + i * 0.1, duration: 0.7, ease: 'easeIn' }}
-                style={{ height: 6, background: 'linear-gradient(90deg,#fff,#00cfff)', borderRadius: 4, filter: 'drop-shadow(0 0 6px #00cfff)' }}
+                style={{ height: 6, background: '#00d4ff', borderRadius: 4 }}
               />
             ))}
           </div>
@@ -2428,12 +2425,12 @@ export default function App({ defaultMode = null } = {}) {
   // ─── MODES ──────────────────────────────────────────────────────────────────
   const MODES = [
     { mode: GAME_MODE.NORMAL, label: 'Normal' },
-    { mode: GAME_MODE.CLASSIC, label: '🕹️ Classic' },
+    { mode: GAME_MODE.CLASSIC, label: 'Classic' },
     { mode: GAME_MODE.SPRINT, label: 'Sprint' },
     { mode: GAME_MODE.BLITZ,  label: 'Blitz'  },
     { mode: GAME_MODE.PURIFY, label: 'Purify' },
-    { mode: GAME_MODE.ZEN,    label: '🧘 Zen'  },
-    { mode: GAME_MODE.ULTIMATE, label: '⚡ Ultimate' },
+    { mode: GAME_MODE.ZEN,    label: 'Zen'  },
+    { mode: GAME_MODE.ULTIMATE, label: 'Ultimate' },
   ]
 
   const modeButtons = (
@@ -2442,9 +2439,6 @@ export default function App({ defaultMode = null } = {}) {
         <button key={mode} type="button" className={`mode-btn${gameMode === mode ? ' active' : ''}`}
           onClick={() => startGame(mode)}>
           <span>{label}</span>
-          {mode === GAME_MODE.ULTIMATE && (
-            <span style={{ marginLeft: 8, fontSize: '0.58rem', color: '#eab308', letterSpacing: '0.08em', border: '1px solid rgba(234,179,8,0.45)', borderRadius: 10, padding: '1px 6px', background: 'rgba(234,179,8,0.08)', textTransform: 'uppercase' }}>2× coins</span>
-          )}
         </button>
       ))}
     </>
@@ -2452,7 +2446,7 @@ export default function App({ defaultMode = null } = {}) {
 
   const classicLevelSelector = (
     <label className="classic-level-selector">
-      <span>START LV</span>
+      <span>Starting level</span>
       <select
         value={classicStartLevel}
         aria-label="Classic starting level"
@@ -2502,7 +2496,7 @@ export default function App({ defaultMode = null } = {}) {
 
         {isPurify && (
           <>
-            <div className="purify-timer-display" style={{ color: state.purifyTimer < 30000 ? '#f87171' : '#8b5cf6' }}>
+            <div className="purify-timer-display" style={{ color: state.purifyTimer < 30000 ? '#f87171' : '#fb7185' }}>
               {fmt(state.purifyTimer)}
             </div>
             <div className="purify-count-row">
@@ -2520,7 +2514,7 @@ export default function App({ defaultMode = null } = {}) {
       )}
       {!isClassic && state.backToBack && (
         <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#ffcc44', letterSpacing: '0.08em' }}>
-          🔥 B2B x{(state.b2bCount ?? 0) + 1}
+          B2B x{(state.b2bCount ?? 0) + 1}
         </div>
       )}
     </div>
@@ -2547,16 +2541,6 @@ export default function App({ defaultMode = null } = {}) {
             <div className="flank-label">Zone</div>
             <div className="zone-circle-wrap">
               <svg className="zone-circle-svg" width="64" height="64" viewBox="0 0 64 64">
-                <defs>
-                  <linearGradient id="zoneFillGradR" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stopColor="#1e90ff" />
-                    <stop offset="100%" stopColor="#00cfff" />
-                  </linearGradient>
-                  <linearGradient id="zoneActiveGradR" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stopColor="#8844ff" />
-                    <stop offset="100%" stopColor="#00cfff" />
-                  </linearGradient>
-                </defs>
                 <circle className="zone-circle-bg" cx="32" cy="32" r={R} />
                 <circle className={circClass} cx="32" cy="32" r={R}
                   strokeDasharray={circ}
@@ -2639,7 +2623,7 @@ export default function App({ defaultMode = null } = {}) {
             <img src={soundIconUrl} alt="" style={{ width: 16, height: 16, objectFit: 'contain' }} /> Music
           </button>
           <button type="button" className="icon-btn" onClick={cycleZoom} title="Cycle zoom">
-            🔍 {Math.round(zoom * 100)}%
+            Zoom {Math.round(zoom * 100)}%
           </button>
           <ThemeSwitcher />
           <button type="button" className="icon-btn" onClick={() => setShowSettings(true)} title="Settings"><img src={settingsIconUrl} alt="" style={{ width: 16, height: 16, objectFit: 'contain' }} /> Settings</button>
@@ -2670,7 +2654,7 @@ export default function App({ defaultMode = null } = {}) {
                 <div className="combo-label">COMBO</div>
               </div>
             )}
-      {!isClassic && state.backToBack && <div className="b2b-badge">🔥 B2B x{(state.b2bCount ?? 0) + 1}</div>}
+      {!isClassic && state.backToBack && <div className="b2b-badge">B2B x{(state.b2bCount ?? 0) + 1}</div>}
             <SynesthesiaMotionLayer className={`game-canvas-wrap${zenResetting ? ' zen-clearing' : ''}`}>
               {hasIllusion ? (
                 <div style={illusionFilterStyle}>
@@ -2768,18 +2752,18 @@ export default function App({ defaultMode = null } = {}) {
               <span style={{ textAlign: 'center' }}>
                 {showZone && zoneReady && !state.zoneActive && (
                   <button type="button" onClick={handleZoneActivate}
-                    style={{ background: 'rgba(0,229,255,0.15)', border: '1px solid var(--c-accent)', color: 'var(--c-accent)', borderRadius: '6px', padding: '0.2rem 0.6rem', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer', animation: 'zone-ready-pulse 0.5s infinite alternate' }}>
-                    ⚡ Zone{engine.infiniteZoneUnlocked ? ' ∞' : ''}
+                    style={{ background: 'rgba(0,212,255,0.12)', border: '1px solid var(--c-accent)', color: 'var(--c-accent)', borderRadius: '6px', padding: '0.2rem 0.6rem', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer' }}>
+                    Zone{engine.infiniteZoneUnlocked ? ' ∞' : ''}
                   </button>
                 )}
-                {state.zoneActive && <span style={{ color: 'var(--c-zone)', fontWeight: 700 }}>⚡ ZONE {engine.infiniteZoneUnlocked ? '∞' : Math.ceil(state.zoneTimer / 1000) + 's'}</span>}
+                {state.zoneActive && <span style={{ color: 'var(--c-zone)', fontWeight: 700 }}>Zone {engine.infiniteZoneUnlocked ? '∞' : Math.ceil(state.zoneTimer / 1000) + 's'}</span>}
               </span>
               <span style={{ display: 'flex', justifyContent: 'flex-end' }}>
                 {isUltimate && !state.gameOver && (
                   <div title="Next chaos wave" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <span style={{ fontSize: '0.72rem', color: '#889', letterSpacing: '0.08em' }}>CHAOS</span>
+                    <span style={{ fontSize: '0.72rem', color: '#9ca3af' }}>Chaos</span>
                     <div style={{ width: 90, height: 6, background: 'rgba(255,255,255,0.08)', borderRadius: 3, overflow: 'hidden' }}>
-                      <div style={{ width: `${Math.round(Math.max(0, Math.min(1, 1 - (state.ultimateTimer / (state.ultimatePeriod || 1)))) * 100)}%`, height: '100%', background: 'linear-gradient(90deg,#a855f7,#22d3ee)', boxShadow: '0 0 10px #22d3ee66 inset' }} />
+                      <div style={{ width: `${Math.round(Math.max(0, Math.min(1, 1 - (state.ultimateTimer / (state.ultimatePeriod || 1)))) * 100)}%`, height: '100%', background: '#00d4ff' }} />
                     </div>
                     <span style={{ fontSize: '0.72rem', color: '#889', width: 28, textAlign: 'right' }}>{Math.ceil((state.ultimateTimer || 0)/1000)}s</span>
                   </div>
@@ -2855,7 +2839,7 @@ export default function App({ defaultMode = null } = {}) {
           {state.mode === GAME_MODE.PURIFY && (
             <div className="ls-stat">
               <span className="l">Time Left</span>
-              <span className="v" style={{ color: state.purifyTimer < 30000 ? '#f87171' : '#a78bfa' }}>
+              <span className="v" style={{ color: state.purifyTimer < 30000 ? '#f87171' : '#fb7185' }}>
                 {fmt(state.purifyTimer)}
               </span>
             </div>
@@ -2874,7 +2858,6 @@ export default function App({ defaultMode = null } = {}) {
         
         {hasGamepad && (
           <div className="ls-gamepad-indicator">
-            <span style={{ fontSize: 'clamp(1rem, 3vh, 1.5rem)' }}>🎮</span>
             <span style={{ fontSize: 'clamp(0.5rem, 1.8vh, 0.75rem)', color: '#4ade80', fontWeight: 700 }}>
               Controller
             </span>
@@ -2990,7 +2973,6 @@ export default function App({ defaultMode = null } = {}) {
             className={`ls-zone-btn${state.zoneActive ? ' active' : ''}${zoneReady && !state.zoneActive ? ' ready' : ''}`}
             disabled={!zoneReady && !state.zoneActive}
             onClick={handleZoneActivate}>
-            <span style={{ fontSize: 'clamp(1.2rem, 4vh, 2rem)' }}>⚡</span>
             <span>{state.zoneActive ? 'ZONE ON' : zoneReady ? 'ZONE!' : `Zone ${state.zoneMeter}%`}</span>
           </button>
         )}
@@ -3019,12 +3001,12 @@ export default function App({ defaultMode = null } = {}) {
         <div className="ls-modes">
           {[ 
             { mode: GAME_MODE.NORMAL,  label: 'Normal'  },
-            { mode: GAME_MODE.CLASSIC, label: '🕹️ Classic' },
+            { mode: GAME_MODE.CLASSIC, label: 'Classic' },
             { mode: GAME_MODE.SPRINT,  label: 'Sprint'  },
             { mode: GAME_MODE.BLITZ,   label: 'Blitz'   },
             { mode: GAME_MODE.ZEN,     label: 'Zen'     },
             { mode: GAME_MODE.PURIFY,  label: 'Purify'  },
-            { mode: GAME_MODE.ULTIMATE, label: '⚡ Ultimate' },
+            { mode: GAME_MODE.ULTIMATE, label: 'Ultimate' },
           ].map(({ mode, label }) => (
             <button key={mode} type="button"
               className={`ls-mode-btn${gameMode === mode ? ' active' : ''}`}
@@ -3096,7 +3078,7 @@ export default function App({ defaultMode = null } = {}) {
           {state.mode === GAME_MODE.PURIFY && (
             <div className="mobile-stat">
               <span className="l">Left</span>
-              <span className="v" style={{ color: state.purifyTimer < 30000 ? '#f87171' : '#a78bfa', fontSize: '0.9rem' }}>{fmt(state.purifyTimer)}</span>
+              <span className="v" style={{ color: state.purifyTimer < 30000 ? '#f87171' : '#fb7185', fontSize: '0.9rem' }}>{fmt(state.purifyTimer)}</span>
             </div>
           )}
         </div>
@@ -3116,16 +3098,16 @@ export default function App({ defaultMode = null } = {}) {
       )}
       {isUltimate && !state.gameOver && (
         <div style={{ marginTop: 6, width: '100%', height: 6, background: 'rgba(255,255,255,0.08)', borderRadius: 3, overflow: 'hidden' }}>
-          <div style={{ width: `${Math.round(Math.max(0, Math.min(1, 1 - (state.ultimateTimer / (state.ultimatePeriod || 1)))) * 100)}%`, height: '100%', background: 'linear-gradient(90deg,#a855f7,#22d3ee)' }} />
+          <div style={{ width: `${Math.round(Math.max(0, Math.min(1, 1 - (state.ultimateTimer / (state.ultimatePeriod || 1)))) * 100)}%`, height: '100%', background: '#00d4ff' }} />
         </div>
       )}
       {isPurify && !state.gameOver && (
         <div title="Next infection wave" style={{ marginTop: 6, width: '100%', display: 'flex', alignItems: 'center', gap: 6 }}>
-          <span style={{ fontSize: '0.66rem', color: '#a78bfa', letterSpacing: '0.08em' }}>INF</span>
+          <span style={{ fontSize: '0.66rem', color: '#fb7185' }}>Infection</span>
           <div style={{ flex: 1, height: 6, background: 'rgba(255,255,255,0.08)', borderRadius: 3, overflow: 'hidden' }}>
-            <div style={{ width: `${Math.round(Math.max(0, Math.min(1, 1 - ((state.infectionTimer || 0) / (state.infectionPeriod || 1)))) * 100)}%`, height: '100%', background: 'linear-gradient(90deg,#8b5cf6,#ec4899)' }} />
+            <div style={{ width: `${Math.round(Math.max(0, Math.min(1, 1 - ((state.infectionTimer || 0) / (state.infectionPeriod || 1)))) * 100)}%`, height: '100%', background: '#fb7185' }} />
           </div>
-          <span style={{ fontSize: '0.68rem', color: '#a78bfa', width: 28, textAlign: 'right' }}>{Math.ceil((state.infectionTimer || 0) / 1000)}s</span>
+          <span style={{ fontSize: '0.68rem', color: '#fb7185', width: 28, textAlign: 'right' }}>{Math.ceil((state.infectionTimer || 0) / 1000)}s</span>
         </div>
       )}
       <SynesthesiaMotionLayer className={`mobile-canvas-wrap${zenResetting ? ' zen-clearing' : ''}`} style={{ background: 'transparent' }}>
@@ -3185,16 +3167,16 @@ export default function App({ defaultMode = null } = {}) {
               <>
                 <div className="fmh-label" style={{ color: '#f59e0b' }}>Floor {state.towerFloor || 1}</div>
                 <div className="fmh-zone-wrap" style={{ height: 52, boxShadow: '0 0 4px rgba(251,146,60,0.24) inset' }}>
-                  <div className="fmh-zone-bar" style={{ height: `${Math.round(Math.max(0, Math.min(1, 1 - (state.ultimateTimer / (state.ultimatePeriod || 1)))) * 100)}%`, background: 'linear-gradient(180deg,#a855f7,#22d3ee)' }} />
+                  <div className="fmh-zone-bar" style={{ height: `${Math.round(Math.max(0, Math.min(1, 1 - (state.ultimateTimer / (state.ultimatePeriod || 1)))) * 100)}%`, background: '#00d4ff' }} />
                 </div>
                 <div className="fmh-label">Chaos {Math.ceil((state.ultimateTimer || 0) / 1000)}s</div>
               </>
             )}
             {isPurify && !state.gameOver && (
               <>
-                <div className="fmh-label" style={{ color: '#a78bfa' }}>Infection</div>
+                <div className="fmh-label" style={{ color: '#fb7185' }}>Infection</div>
                 <div className="fmh-zone-wrap" style={{ height: 52, boxShadow: '0 0 4px rgba(167,139,250,0.3) inset' }}>
-                  <div className="fmh-zone-bar" style={{ height: `${Math.round(Math.max(0, Math.min(1, 1 - ((state.infectionTimer || 0) / (state.infectionPeriod || 1)))) * 100)}%`, background: 'linear-gradient(180deg,#8b5cf6,#ec4899)' }} />
+                  <div className="fmh-zone-bar" style={{ height: `${Math.round(Math.max(0, Math.min(1, 1 - ((state.infectionTimer || 0) / (state.infectionPeriod || 1)))) * 100)}%`, background: '#fb7185' }} />
                 </div>
                 <div className="fmh-label">{Math.ceil((state.infectionTimer || 0) / 1000)}s</div>
               </>
@@ -3252,7 +3234,6 @@ export default function App({ defaultMode = null } = {}) {
             className={`ls-zone-btn${state.zoneActive ? ' active' : ''}${zoneReady && !state.zoneActive ? ' ready' : ''}`}
             disabled={!zoneReady && !state.zoneActive}
             onClick={handleZoneActivate}>
-            <span>⚡</span>
             <span className="ls-btn-label">{state.zoneActive ? 'ZONE ON' : zoneReady ? 'ZONE!' : `Zone ${state.zoneMeter}%`}</span>
           </button>
         )}
@@ -3269,12 +3250,12 @@ export default function App({ defaultMode = null } = {}) {
         <div className="ls-modes">
           {[ 
             { mode: GAME_MODE.NORMAL, label: 'Normal' },
-            { mode: GAME_MODE.CLASSIC, label: '🕹️ Classic' },
+            { mode: GAME_MODE.CLASSIC, label: 'Classic' },
             { mode: GAME_MODE.SPRINT, label: 'Sprint' },
             { mode: GAME_MODE.BLITZ,  label: 'Blitz'  },
             { mode: GAME_MODE.ZEN,    label: 'Zen'    },
             { mode: GAME_MODE.PURIFY, label: 'Purify' },
-            { mode: GAME_MODE.ULTIMATE, label: '⚡ Ultimate' },
+            { mode: GAME_MODE.ULTIMATE, label: 'Ultimate' },
           ].map(({ mode, label }) => (
             <button key={mode} type="button"
               className={`ls-mode-btn${gameMode === mode ? ' active' : ''}`}

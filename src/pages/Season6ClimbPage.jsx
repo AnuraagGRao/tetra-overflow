@@ -222,7 +222,6 @@ export default function Season6ClimbPage() {
                   padding: '16px 32px',
                   textAlign: 'center',
                   boxShadow: `0 0 40px ${floorBanner.color}66, 0 20px 60px rgba(0,0,0,0.8)`,
-                  backdropFilter: 'blur(12px)',
                   fontFamily: '"Courier New", monospace',
                 }}
               >

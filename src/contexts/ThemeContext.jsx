@@ -1,29 +1,29 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 
 export const THEMES = [
-  { id: 'classic',    label: 'Classic',           emoji: '🎮' },
-  { id: 'dmg',        label: 'Game Boy DMG',       emoji: '🟢' },
-  { id: 'blueprint',  label: 'Blueprint',          emoji: '📐' },
-  { id: 'sketch',     label: 'Sketchbook',         emoji: '✏️' },
-  { id: 'bauhaus',    label: 'Bauhaus',            emoji: '🔴' },
-  { id: 'stone',      label: 'Brutalist Stone',    emoji: '🪨' },
-  { id: 'wood',       label: 'Veneer',             emoji: '🪵' },
+  { id: 'classic',    label: 'Classic',           shortLabel: 'CL' },
+  { id: 'dmg',        label: 'Game Boy DMG',       shortLabel: 'DMG' },
+  { id: 'blueprint',  label: 'Blueprint',          shortLabel: 'BP' },
+  { id: 'sketch',     label: 'Sketchbook',         shortLabel: 'SK' },
+  { id: 'bauhaus',    label: 'Bauhaus',            shortLabel: 'BH' },
+  { id: 'stone',      label: 'Brutalist Stone',    shortLabel: 'ST' },
+  { id: 'wood',       label: 'Veneer',             shortLabel: 'VN' },
   // ── Natural & Elemental ──────────────────────────────────────────────────
-  { id: 'obsidian',   label: 'Obsidian Mirror',    emoji: '🔮' },
-  { id: 'biolume',    label: 'Deep Sea / Biolume', emoji: '🌊' },
-  { id: 'frozen',     label: 'Frozen Tundra',      emoji: '🧊' },
-  { id: 'terracotta', label: 'Terracotta Garden',  emoji: '🏺' },
-  { id: 'amber',      label: 'Amber Fossil',       emoji: '🪲' },
+  { id: 'obsidian',   label: 'Obsidian Mirror',    shortLabel: 'OB' },
+  { id: 'biolume',    label: 'Deep Sea / Biolume', shortLabel: 'BIO' },
+  { id: 'frozen',     label: 'Frozen Tundra',      shortLabel: 'ICE' },
+  { id: 'terracotta', label: 'Terracotta Garden',  shortLabel: 'TC' },
+  { id: 'amber',      label: 'Amber Fossil',       shortLabel: 'AM' },
   // ── Art & Design ────────────────────────────────────────────────────────
-  { id: 'ukiyo',      label: 'Ukiyo-e',            emoji: '🎴' },
-  { id: 'vaporwave',  label: 'Vaporwave Statues',  emoji: '🗿' },
-  { id: 'stained',    label: 'Stained Glass',      emoji: '🪟' },
-  { id: 'popart',     label: 'Pop Art',            emoji: '💥' },
+  { id: 'ukiyo',      label: 'Ukiyo-e',            shortLabel: 'UK' },
+  { id: 'vaporwave',  label: 'Vaporwave Statues',  shortLabel: 'VW' },
+  { id: 'stained',    label: 'Stained Glass',      shortLabel: 'SG' },
+  { id: 'popart',     label: 'Pop Art',            shortLabel: 'PA' },
   // ── Tech & Overflow ──────────────────────────────────────────────────────
-  { id: 'terminal',   label: 'Terminal / Mainframe', emoji: '💻' },
-  { id: 'circuit',    label: 'Circuit Board',      emoji: '⚡' },
-  { id: 'lego',       label: 'Lego / Plastic',     emoji: '🧱' },
-  { id: 'copper',     label: 'Copper Steam',       emoji: '⚙️' },
+  { id: 'terminal',   label: 'Terminal / Mainframe', shortLabel: 'TM' },
+  { id: 'circuit',    label: 'Circuit Board',      shortLabel: 'CI' },
+  { id: 'lego',       label: 'Lego / Plastic',     shortLabel: 'LE' },
+  { id: 'copper',     label: 'Copper Steam',       shortLabel: 'CU' },
 ]
 
 const VALID_THEME_IDS = new Set(THEMES.map(t => t.id))

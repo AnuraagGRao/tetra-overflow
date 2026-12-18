@@ -31,8 +31,8 @@ function VoteBar({ up, down, large }) {
         <div style={{ width: `${100 - upPct}%`, background: '#f87171', transition: 'width 0.4s ease' }} />
       </div>
       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: large ? '0.6rem' : '0.48rem', color: '#666', marginTop: 4, letterSpacing: '0.06em' }}>
-        <span style={{ color: '#22c55e' }}>👍 {up} · {upPct}%</span>
-        <span style={{ color: '#f87171' }}>{100 - upPct}% · {down} 👎</span>
+         <span style={{ color: '#22c55e' }}>Like {up} · {upPct}%</span>
+         <span style={{ color: '#f87171' }}>{100 - upPct}% · {down} Dislike</span>
       </div>
     </div>
   )
@@ -42,14 +42,12 @@ function VoteBar({ up, down, large }) {
 function VolumeSlider({ value, onChange }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-      <span style={{ fontSize: '0.85rem', flexShrink: 0, width: 22, textAlign: 'center' }}>
-        {value === 0 ? '🔇' : value < 0.4 ? '🔈' : value < 0.8 ? '🔉' : '🔊'}
-      </span>
+      <span style={{ fontSize: '0.62rem', flexShrink: 0, width: 42, color: '#9ca3af' }}>Volume</span>
       <input
         type="range" min="0" max="1" step="0.02"
         value={value}
         onChange={e => onChange(parseFloat(e.target.value))}
-        style={{ flex: 1, accentColor: '#a855f7', cursor: 'pointer', height: 4 }}
+        style={{ flex: 1, accentColor: '#00d4ff', cursor: 'pointer', height: 4 }}
       />
       <span style={{ fontSize: '0.55rem', color: '#666', width: 30, textAlign: 'right', letterSpacing: '0.05em' }}>
         {Math.round(value * 100)}%
@@ -69,9 +67,6 @@ function DetailView({ track, trackIndex, votes, myVote, onVote, voteBusy, onClos
 
   const up    = votes?.up   || 0
   const down  = votes?.down || 0
-  const total = up + down
-  const isHighDislike = total >= DISLIKE_MIN_VOTES && (down / total) >= DISLIKE_THRESHOLD
-
   // Sync volume to video element
   useEffect(() => {
     const v = videoRef.current
@@ -211,7 +206,7 @@ function DetailView({ track, trackIndex, votes, myVote, onVote, voteBusy, onClos
                 pointerEvents: 'none',
               }}
             >
-              <div style={{ width: 64, height: 64, borderRadius: '50%', background: 'rgba(255,255,255,0.12)', backdropFilter: 'blur(6px)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.8rem' }}>
+              <div style={{ width: 64, height: 64, borderRadius: '50%', background: 'rgba(255,255,255,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.8rem' }}>
                 ▶
               </div>
             </motion.div>
@@ -232,7 +227,7 @@ function DetailView({ track, trackIndex, votes, myVote, onVote, voteBusy, onClos
             value={progress}
             onChange={handleSeek}
             onClick={e => e.stopPropagation()}
-            style={{ flex: 1, accentColor: '#a855f7', cursor: 'pointer', height: 4 }}
+            style={{ flex: 1, accentColor: '#00d4ff', cursor: 'pointer', height: 4 }}
           />
           <span style={{ fontSize: '0.52rem', color: '#555', width: 32, textAlign: 'right', letterSpacing: '0.04em', flexShrink: 0 }}>
             {fmt(duration)}
@@ -243,7 +238,7 @@ function DetailView({ track, trackIndex, votes, myVote, onVote, voteBusy, onClos
         <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
           <button
             onClick={togglePlay}
-            style={{ flexShrink: 0, width: 44, height: 44, borderRadius: '50%', background: 'linear-gradient(135deg,#a855f7,#ec4899)', border: 'none', cursor: 'pointer', fontSize: '1.1rem', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff' }}
+            style={{ flexShrink: 0, width: 44, height: 44, borderRadius: '50%', background: '#00d4ff', border: 'none', cursor: 'pointer', fontSize: '1.1rem', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#071018' }}
           >
             {playing ? '⏸' : '▶'}
           </button>
@@ -262,35 +257,29 @@ function DetailView({ track, trackIndex, votes, myVote, onVote, voteBusy, onClos
               whileTap={{ scale: 0.9 }}
               disabled={voteBusy}
               onClick={() => onVote(track.id, 'up')}
+              aria-label="Like track"
               style={{
-                width: 48, height: 48, borderRadius: 10, border: 'none', cursor: voteBusy ? 'not-allowed' : 'pointer',
+                width: 72, height: 48, borderRadius: 8, border: 'none', cursor: voteBusy ? 'not-allowed' : 'pointer',
                 background: myVote === 'up' ? '#22c55e' : 'rgba(34,197,94,0.12)',
-                fontSize: '1.2rem', transition: 'all 0.15s', opacity: voteBusy ? 0.5 : 1,
-                boxShadow: myVote === 'up' ? '0 0 14px #22c55e55' : 'none',
+                fontSize: '0.72rem', transition: 'background 0.15s', opacity: voteBusy ? 0.5 : 1,
               }}
-            >👍</motion.button>
+            >Like</motion.button>
             <motion.button
               whileTap={{ scale: 0.9 }}
               disabled={voteBusy}
               onClick={() => onVote(track.id, 'down')}
+              aria-label="Dislike track"
               style={{
-                width: 48, height: 48, borderRadius: 10, border: 'none', cursor: voteBusy ? 'not-allowed' : 'pointer',
+                width: 72, height: 48, borderRadius: 8, border: 'none', cursor: voteBusy ? 'not-allowed' : 'pointer',
                 background: myVote === 'down' ? '#f87171' : 'rgba(248,113,113,0.12)',
-                fontSize: '1.2rem', transition: 'all 0.15s', opacity: voteBusy ? 0.5 : 1,
-                boxShadow: myVote === 'down' ? '0 0 14px #f8717155' : 'none',
+                fontSize: '0.72rem', transition: 'background 0.15s', opacity: voteBusy ? 0.5 : 1,
               }}
-            >👎</motion.button>
+            >Dislike</motion.button>
           </div>
         </div>
 
-        {isHighDislike && (
-          <div style={{ padding: '5px 10px', background: 'rgba(248,113,113,0.1)', border: '1px solid #f8717130', borderRadius: 6, fontSize: '0.5rem', color: '#f87171', letterSpacing: '0.1em', textAlign: 'center' }}>
-            ⚠ HIGH DISLIKE RATIO — REPORTED TO DEVS
-          </div>
-        )}
-
         <div style={{ fontSize: '0.45rem', color: '#333', textAlign: 'center', letterSpacing: '0.12em' }}>
-          SPACE to play/pause · ← → to navigate tracks · ESC to close
+          Space: play/pause · Left/Right: tracks · Esc: close
         </div>
       </div>
     </motion.div>
@@ -329,14 +318,14 @@ function TrackCard({ track, votes, myVote, onOpen, onVote, voteBusy }) {
           style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', pointerEvents: 'none' }}
         />
         {/* Play overlay */}
-        <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.35)', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'background 0.2s' }}>
-          <div style={{ width: 40, height: 40, borderRadius: '50%', background: 'rgba(168,85,247,0.25)', backdropFilter: 'blur(4px)', border: '1px solid rgba(168,85,247,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1rem', color: '#e879f9' }}>
+          <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.35)', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'background 0.2s' }}>
+           <div style={{ width: 40, height: 40, borderRadius: '50%', background: '#101218', border: '1px solid rgba(255,255,255,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1rem', color: '#fff' }}>
             ▶
           </div>
         </div>
         {myVote && (
           <div style={{ position: 'absolute', top: 6, left: 6, fontSize: '0.75rem', background: 'rgba(0,0,0,0.6)', borderRadius: 4, padding: '1px 5px' }}>
-            {myVote === 'up' ? '👍' : '👎'}
+            {myVote === 'up' ? 'Liked' : 'Disliked'}
           </div>
         )}
       </div>
@@ -355,26 +344,28 @@ function TrackCard({ track, votes, myVote, onOpen, onVote, voteBusy }) {
             whileTap={{ scale: 0.92 }}
             disabled={voteBusy}
             onClick={(e) => { e.stopPropagation(); onVote(track.id, 'up') }}
+            aria-label="Like track"
             style={{
               flex: 1, padding: '6px 0', borderRadius: 7, border: 'none',
               cursor: voteBusy ? 'not-allowed' : 'pointer',
               background: myVote === 'up' ? '#22c55e' : 'rgba(34,197,94,0.1)',
               color: myVote === 'up' ? '#fff' : '#22c55e',
-              fontSize: '0.85rem', transition: 'all 0.15s', opacity: voteBusy ? 0.5 : 1,
-            }}
-          >👍</motion.button>
+               fontSize: '0.7rem', transition: 'background 0.15s', opacity: voteBusy ? 0.5 : 1,
+             }}
+           >Like</motion.button>
           <motion.button
             whileTap={{ scale: 0.92 }}
             disabled={voteBusy}
             onClick={(e) => { e.stopPropagation(); onVote(track.id, 'down') }}
+            aria-label="Dislike track"
             style={{
               flex: 1, padding: '6px 0', borderRadius: 7, border: 'none',
               cursor: voteBusy ? 'not-allowed' : 'pointer',
               background: myVote === 'down' ? '#f87171' : 'rgba(248,113,113,0.1)',
               color: myVote === 'down' ? '#fff' : '#f87171',
-              fontSize: '0.85rem', transition: 'all 0.15s', opacity: voteBusy ? 0.5 : 1,
-            }}
-          >👎</motion.button>
+               fontSize: '0.7rem', transition: 'background 0.15s', opacity: voteBusy ? 0.5 : 1,
+             }}
+           >Dislike</motion.button>
         </div>
       </div>
     </motion.div>
@@ -437,7 +428,7 @@ export default function ArtworkPage() {
           <img src={homeIconUrl} alt="" style={{ width: 18, height: 18, objectFit: 'contain' }} />
           <span>MENU</span>
         </button>
-        <h1 style={{ margin: 0, fontSize: '1rem', fontWeight: 900, letterSpacing: '0.2em', background: 'linear-gradient(90deg, #a855f7, #ec4899)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
+        <h1 style={{ margin: 0, fontSize: '1rem', fontWeight: 700, color: '#00d4ff' }}>
           SOUNDTRACK
         </h1>
         <div style={{ fontSize: '0.55rem', color: '#555', letterSpacing: '0.12em' }}>{TRACKS.length} TRACKS</div>

@@ -516,7 +516,7 @@ export default function PantheonLevelPage() {
             navigate('/s5')
           }
         }}
-        primaryLabel={nextBoss ? 'NEXT THRONE →' : 'PANTHEON CONQUERED ✦'}
+        primaryLabel={nextBoss ? 'NEXT THRONE →' : 'PANTHEON CONQUERED'}
         onSecondary={() => navigate('/s5')}
         secondaryLabel="← PANTHEON MAP"
       />
@@ -599,7 +599,7 @@ export default function PantheonLevelPage() {
                 fontFamily: 'monospace',
               }}
             >
-              ⚡ {boss.abilityLabel}
+              {boss.abilityLabel}
             </span>
           )}
           {discordActive && (

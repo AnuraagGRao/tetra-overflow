@@ -64,7 +64,6 @@ export default function StoryMapHUD({
           alignItems: 'center',
           padding: 'clamp(12px, 2vh, 20px) clamp(16px, 3vw, 32px)',
           background: 'linear-gradient(180deg, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.4) 60%, transparent 100%)',
-          backdropFilter: 'blur(8px)',
           gap: 16,
         }}
       >
@@ -150,7 +149,7 @@ export default function StoryMapHUD({
                   gap: 6,
                 }}
               >
-                {isComplete && <span style={{ fontSize: '1.2em' }}>✦</span>}
+                {isComplete && <span style={{ fontSize: '0.72rem' }}>Complete</span>}
                 <span>{progressText}</span>
               </div>
               {/* Mini progress bar */}
@@ -209,7 +208,6 @@ export default function StoryMapHUD({
             fontSize: 'clamp(0.6rem, 1.5vw, 0.75rem)',
             letterSpacing: '0.12em',
             fontWeight: 600,
-            backdropFilter: 'blur(12px)',
             boxShadow: '0 4px 20px rgba(0,0,0,0.5)',
             transition: 'all 0.2s',
           }}
@@ -251,7 +249,6 @@ export default function StoryMapHUD({
             fontSize: 'clamp(0.6rem, 1.5vw, 0.75rem)',
             letterSpacing: '0.12em',
             fontWeight: 600,
-            backdropFilter: 'blur(12px)',
             boxShadow: isComplete ? '0 4px 20px rgba(0,212,255,0.3)' : '0 4px 20px rgba(0,0,0,0.5)',
             transition: 'all 0.2s',
             opacity: isComplete ? 1 : 0.5,
@@ -282,7 +279,6 @@ export default function StoryMapHUD({
           border: '1px solid rgba(255,255,255,0.15)',
           borderRadius: 10,
           padding: 10,
-          backdropFilter: 'blur(10px)',
           boxShadow: '0 4px 24px rgba(0,0,0,0.6)',
         }}
       >

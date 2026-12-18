@@ -29,7 +29,6 @@ export default function ZoomControl({ zoom, onChange }) {
         fontFamily: 'monospace',
         fontSize: '0.62rem',
         letterSpacing: '0.08em',
-        backdropFilter: 'blur(8px)',
       }}
       title="Use Ctrl + mouse wheel or the slider to change zoom"
     >

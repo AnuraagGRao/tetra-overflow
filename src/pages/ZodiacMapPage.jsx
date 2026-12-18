@@ -117,8 +117,8 @@ function BossCard({ boss, completed, onClose, onPlay }) {
           </div>
         </div>
         {completed && (
-          <div style={{ marginLeft: 'auto', fontSize: '1.4rem', filter: `drop-shadow(0 0 8px ${boss.color})` }}>
-            ✦
+          <div style={{ marginLeft: 'auto', fontSize: '0.62rem', color: boss.color }}>
+            Complete
           </div>
         )}
       </div>
@@ -136,7 +136,7 @@ function BossCard({ boss, completed, onClose, onPlay }) {
         padding: '8px 12px',
       }}>
         <div style={{ fontSize: '0.5rem', color: boss.color, letterSpacing: '0.26em', textTransform: 'uppercase', marginBottom: 4, fontWeight: 700 }}>
-          ⚡ {boss.abilityLabel}
+          {boss.abilityLabel}
         </div>
         <div style={{ fontSize: '0.66rem', color: '#999', lineHeight: 1.5 }}>
           {boss.abilityDesc}
@@ -631,13 +631,13 @@ export default function ZodiacMapPage() {
           </div>
 
           {/* ── Progress bar ── */}
-          <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: '0.8rem 1.4rem', background: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(8px)', borderTop: '1px solid rgba(255,255,255,0.05)', display: 'flex', alignItems: 'center', gap: 10, zIndex: 5 }}>
+          <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: '0.8rem 1.4rem', background: 'rgba(0,0,0,0.5)', borderTop: '1px solid rgba(255,255,255,0.05)', display: 'flex', alignItems: 'center', gap: 10, zIndex: 5 }}>
             <div style={{ fontSize: '0.55rem', color: '#555', letterSpacing: '0.14em', flexShrink: 0 }}>
               ZODIAC SEALS
             </div>
             <div style={{ flex: 1, height: 3, background: 'rgba(255,255,255,0.07)', borderRadius: 2, overflow: 'hidden' }}>
               <motion.div
-                style={{ height: '100%', borderRadius: 2, background: 'linear-gradient(90deg, #a855f7, #00d4ff)' }}
+                style={{ height: '100%', borderRadius: 2, background: '#00d4ff' }}
                 animate={{ width: `${(defeatedCount / 12) * 100}%` }}
                 transition={{ duration: 0.8, ease: 'easeOut' }}
               />
@@ -647,7 +647,7 @@ export default function ZodiacMapPage() {
             </div>
             {allBeaten && (
               <div style={{ fontSize: '0.55rem', color: '#00ff99', letterSpacing: '0.14em', flexShrink: 0 }}>
-                ⛎ {ophiuchus13 ? 'CYCLE BROKEN' : 'UNLOCKED'}
+                Ophiuchus · {ophiuchus13 ? 'Cycle broken' : 'Unlocked'}
               </div>
             )}
           </div>
@@ -683,7 +683,7 @@ export default function ZodiacMapPage() {
                   maxWidth: 320,
                 }}
               >
-                ⚡ TEMPORAL FRACTURE — SEASON 3
+                Temporal Fracture — Season 3
               </motion.button>
             </div>
           )}

@@ -15,10 +15,10 @@ const INPUT_STYLE = {
 
 const BTN_PRIMARY = {
   width: '100%', padding: '11px', borderRadius: 8, border: 'none',
-  background: 'linear-gradient(135deg, #00d4ff, #a855f7)',
-  color: '#fff', fontWeight: 700, fontSize: '0.9rem',
-  letterSpacing: '0.12em', cursor: 'pointer', fontFamily: 'inherit',
-  textTransform: 'uppercase', transition: 'opacity 0.15s',
+  background: '#00d4ff',
+  color: '#071018', fontWeight: 700, fontSize: '0.9rem',
+  cursor: 'pointer', fontFamily: 'inherit',
+  transition: 'opacity 0.15s',
 }
 
 const BTN_SECONDARY = {
@@ -46,8 +46,8 @@ function TabButton({ label, active, onClick }) {
         flex: 1, padding: '8px', background: 'none',
         border: 'none', borderBottom: `2px solid ${active ? '#00d4ff' : 'transparent'}`,
         color: active ? '#00d4ff' : '#555', cursor: 'pointer',
-        fontSize: '0.8rem', letterSpacing: '0.15em', fontFamily: 'inherit',
-        textTransform: 'uppercase', transition: 'all 0.18s',
+        fontSize: '0.8rem', fontFamily: 'inherit',
+        transition: 'color 0.18s',
       }}
     >
       {label}
@@ -88,10 +88,10 @@ function LoginForm({ onSuccess }) {
       <input type="email" placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} required style={INPUT_STYLE} />
       <input type="password" placeholder="Password" value={pass} onChange={e => setPass(e.target.value)} required style={INPUT_STYLE} />
       <button type="submit" disabled={busy} style={{ ...BTN_PRIMARY, opacity: busy ? 0.6 : 1 }}>
-        {busy ? '…' : 'LOG IN'}
+        {busy ? '…' : 'Log in'}
       </button>
       <button type="button" onClick={doReset} disabled={busy} style={{ ...BTN_SECONDARY, opacity: busy ? 0.6 : 1 }}>
-        FORGOT PASSWORD
+        Forgot password
       </button>
     </form>
   )
@@ -122,7 +122,7 @@ function SignUpForm({ onSuccess }) {
       <input type="email" placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} required style={INPUT_STYLE} />
       <input type="password" placeholder="Password (min. 6 chars)" value={pass} onChange={e => setPass(e.target.value)} required style={INPUT_STYLE} />
       <button type="submit" disabled={busy} style={{ ...BTN_PRIMARY, opacity: busy ? 0.6 : 1 }}>
-        {busy ? '…' : 'CREATE ACCOUNT'}
+        {busy ? '…' : 'Create account'}
       </button>
     </form>
   )
@@ -150,10 +150,10 @@ function GuestForm({ onSuccess }) {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
       <ErrorBox msg={err} />
       <div style={{ fontSize: '0.72rem', color: '#777', lineHeight: 1.5 }}>
-        Play immediately with a temporary profile like <span style={{ color: '#00d4ff' }}>guest-483921</span>. Guest progress is temporary until you create a real account.
+        Play now with a temporary profile like <span style={{ color: '#00d4ff' }}>guest-483921</span>. Create an account to save your progress.
       </div>
       <button type="button" onClick={handleGuest} disabled={busy} style={{ ...BTN_PRIMARY, opacity: busy ? 0.6 : 1 }}>
-        {busy ? '…' : 'PLAY AS GUEST'}
+        {busy ? '…' : 'Play as guest'}
       </button>
     </div>
   )
@@ -184,7 +184,7 @@ function friendlyError(code) {
     'auth/popup-blocked':           'Popup was blocked. Please allow popups for this site.',
     'auth/cancelled-popup-request': 'Sign-in cancelled.',
   }
-  return map[code] || `Something went wrong (${code ?? 'unknown'}). Please try again.`
+  return map[code] || 'Something went wrong. Please try again.'
 }
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
@@ -195,32 +195,31 @@ export default function AuthPage() {
   const onSuccess = () => navigate('/')
 
   return (
-    <div style={{ position: 'fixed', inset: 0, background: '#0a0a14', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: '"Courier New", monospace', padding: '1rem' }}>
+    <div style={{ position: 'fixed', inset: 0, background: '#0a0b12', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'inherit', padding: '1rem' }}>
       {/* Back button */}
       <button onClick={() => navigate('/')} style={{ position: 'absolute', top: 16, left: 16, background: 'none', border: 'none', color: '#555', cursor: 'pointer', fontSize: '0.75rem', letterSpacing: '0.12em', fontFamily: 'inherit', display: 'flex', alignItems: 'center', gap: 8 }}>
         <img src={homeIconUrl} alt="" style={{ width: 18, height: 18, objectFit: 'contain' }} />
-        <span>BACK</span>
+          <span>Back</span>
       </button>
 
       <motion.div
         initial={{ opacity: 0, scale: 0.96, y: 16 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.35, ease: 'easeOut' }}
-        style={{ background: '#10101c', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 16, padding: '2rem', width: '100%', maxWidth: 380, display: 'flex', flexDirection: 'column', gap: 20 }}
+        style={{ background: '#11141a', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 8, padding: '2rem', width: '100%', maxWidth: 380, display: 'flex', flexDirection: 'column', gap: 20 }}
       >
         {/* Logo */}
         <div style={{ textAlign: 'center' }}>
-          <div style={{ fontSize: '1.2rem', fontWeight: 900, letterSpacing: '0.1em', background: 'linear-gradient(135deg,#00d4ff,#a855f7)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
-            TETRA OVERFLOW
+          <div style={{ fontSize: '1.2rem', fontWeight: 800, color: '#00d4ff' }}>
+            Tetra Overflow Ultra
           </div>
-          <div style={{ fontSize: '0.6rem', color: '#444', letterSpacing: '0.3em', marginTop: 2 }}>ULTRA</div>
         </div>
 
         {/* Tab switcher */}
         <div style={{ display: 'flex', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
-          <TabButton label="LOG IN" active={tab === 'login'} onClick={() => setTab('login')} />
-          <TabButton label="SIGN UP" active={tab === 'signup'} onClick={() => setTab('signup')} />
-          <TabButton label="GUEST" active={tab === 'guest'} onClick={() => setTab('guest')} />
+          <TabButton label="Log in" active={tab === 'login'} onClick={() => setTab('login')} />
+          <TabButton label="Sign up" active={tab === 'signup'} onClick={() => setTab('signup')} />
+          <TabButton label="Guest" active={tab === 'guest'} onClick={() => setTab('guest')} />
         </div>
 
         {/* Form */}

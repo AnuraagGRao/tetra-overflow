@@ -1,6 +1,6 @@
 .download-page {
   min-height: 100vh;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: #0a0b12;
   padding: 2rem 1rem;
 }
 
@@ -101,7 +101,7 @@
 }
 
 .download-button.release {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: #00d4ff;
 }
 
 .download-button.release:hover {
@@ -137,7 +137,7 @@
 }
 
 .apk-card.prebuilt {
-  background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+  background: #141820;
   border: 2px solid #667eea;
 }
 
@@ -389,3 +389,47 @@
     text-align: center;
   }
 }
+
+/* Keep this utility consistent with the rest of the game UI. */
+.download-page { background: #0a0b12; color: #e5e7eb; }
+.download-container {
+  background: #11141a;
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 8px;
+  box-shadow: none;
+}
+.download-container h1,
+.download-container h2,
+.download-container h3,
+.apk-list h2,
+.prebuilt-apks h2,
+.instructions h2 { color: #e5e7eb; }
+.download-intro,
+.apk-description,
+.instructions ol,
+.twa-info p,
+.twa-info ul { color: #cbd5e1; }
+.apk-card,
+.apk-card.prebuilt,
+.build-section,
+.twa-info {
+  background: #161a21;
+  border: 1px solid rgba(255,255,255,0.12);
+}
+.apk-card:hover { border-color: #00d4ff; box-shadow: none; }
+.download-button,
+.download-button.release {
+  background: #00d4ff;
+  color: #071018;
+}
+.download-button:hover,
+.download-button.release:hover { background: #00b8d4; opacity: 1; transform: none; }
+.instructions { background: #161a21; }
+.security-note { background: #282216; color: #cbd5e1; }
+.twa-info summary { color: #00d4ff; }
+.twa-info summary:hover { color: #9beeff; }
+.back-link { border-color: rgba(255,255,255,0.12); }
+.back-link a { color: #00d4ff; }
+.back-link a:hover { color: #9beeff; }
+.loading { color: #00d4ff; }
+.spinner { border-color: rgba(255,255,255,0.12); border-top-color: #00d4ff; }

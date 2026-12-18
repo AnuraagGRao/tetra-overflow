@@ -221,7 +221,7 @@ export default function Season3LevelPage() {
           fontFamily: 'monospace',
         }}
       >
-        <div>🔒 TIMELINE LOCKED</div>
+        <div>Timeline locked</div>
         <button
           type="button"
           onClick={handleBackToMap}
@@ -262,13 +262,13 @@ export default function Season3LevelPage() {
     return (
       <LevelResultModal
         type="complete"
-        title="✓ CLEARED"
+        title="Cleared"
         subtitle={`EPOCH ${epochId?.toUpperCase()} › ${level?.title}`}
         message={level?.storyAfter}
         stats={{ score: game.state.score, level: game.state.level, linesThisLevel: game.linesThisLevel }}
         accentColor={epochColor}
         onPrimary={handleAdvanceLevel}
-        primaryLabel={nextLevel ? 'NEXT TIMELINE →' : 'SEASON 3 COMPLETE ✦'}
+        primaryLabel={nextLevel ? 'Next timeline →' : 'Season 3 complete'}
         onSecondary={handleBackToMap}
         secondaryLabel="← SEASON 3 MAP"
         extraSlot={saving ? <div style={{ fontSize: '0.62rem', color: '#888' }}>Saving progress…</div> : null}

@@ -140,7 +140,7 @@ function MediaControls({ storyMusicRef, chapterColor }) {
             letterSpacing: '0.06em',
           }}
         >
-          🔀 {shuffle ? 'Shuffle On' : 'Shuffle Off'}
+          {shuffle ? 'Shuffle on' : 'Shuffle off'}
         </button>
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 4 }}>
@@ -505,7 +505,6 @@ export default function StoryLevelPage() {
           transition={{ duration: 0.8 }}
           style={{ textAlign: 'center', maxWidth: 460, width: '100%' }}
         >
-          <div style={{ fontSize: '3.5rem', marginBottom: '1rem', filter: 'drop-shadow(0 0 24px #ffd700)' }}>✦</div>
           <div style={{ fontSize: '0.55rem', letterSpacing: '0.5em', color: '#ffd700', textTransform: 'uppercase', marginBottom: 8 }}>
             The Journey is Complete
           </div>
@@ -546,7 +545,7 @@ export default function StoryLevelPage() {
               onClick={() => navigate('/s1', { replace: true })}
               style={{ background: '#ffd700', border: 'none', color: '#000', borderRadius: 8, padding: '11px 28px', fontSize: '0.82rem', fontWeight: 900, letterSpacing: '0.18em', cursor: 'pointer', fontFamily: 'inherit' }}
             >
-              ★ WORLD MAP
+              World map
             </button>
           </div>
         </motion.div>
@@ -645,7 +644,7 @@ export default function StoryLevelPage() {
     return (
       <LevelResultModal
         type="complete"
-        title="✦ CHAPTER COMPLETE"
+        title="Chapter complete"
         subtitle={`${chapter?.title} › ${level?.title}`}
         message={level?.storyAfter}
         stats={{ score: game.state.score, level: game.state.level, linesThisLevel: game.linesThisLevel }}
@@ -742,7 +741,6 @@ export default function StoryLevelPage() {
               alignItems: 'center',
               justifyContent: 'center',
               background: 'rgba(0,0,0,0.78)',
-              backdropFilter: 'blur(6px)',
               padding: '2rem',
               fontFamily: 'monospace',
             }}
@@ -753,7 +751,7 @@ export default function StoryLevelPage() {
               style={{ textAlign: 'center', maxWidth: 440 }}
             >
               <div style={{ fontSize: '0.55rem', letterSpacing: '0.4em', color: chapter?.color, marginBottom: 12 }}>
-                ✦ {level?.title} CLEARED ✦
+                {level?.title} cleared
               </div>
               <p style={{ color: '#ddd', fontSize: '0.9rem', lineHeight: 1.8, margin: '0 0 1.5rem' }}>
                 {level?.storyAfter}

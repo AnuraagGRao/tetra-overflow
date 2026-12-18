@@ -80,7 +80,6 @@ export default function FocusHud({ state, pieceTheme = 'classic', side = 'right'
 const cardStyle = {
   pointerEvents: 'auto',
   background: 'rgba(0,0,0,0.70)',
-  backdropFilter: 'blur(8px)',
   border: '1px solid rgba(255,255,255,0.12)',
   borderRadius: 10,
 }

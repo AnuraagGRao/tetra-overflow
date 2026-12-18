@@ -32,7 +32,6 @@ export default function CasualGamePage({ initialMode = null }) {
         style={{
           position: 'fixed', top: 10, left: 10, zIndex: 9999,
           background: 'rgba(0,0,0,0.65)',
-          backdropFilter: 'blur(6px)',
           border: '1px solid rgba(255,255,255,0.14)',
           color: 'rgba(255,255,255,0.6)',
           borderRadius: 7,
@@ -64,7 +63,7 @@ export default function CasualGamePage({ initialMode = null }) {
           {favOpen && (
             <div style={{
               display: 'flex', gap: 6,
-              background: 'rgba(0,0,0,0.80)', backdropFilter: 'blur(10px)',
+              background: 'rgba(0,0,0,0.80)',
               borderRadius: 12, padding: '6px 10px',
               border: '1px solid rgba(255,255,255,0.10)',
             }}>
@@ -77,6 +76,8 @@ export default function CasualGamePage({ initialMode = null }) {
                 return (
                   <button
                     key={i}
+                    aria-label={`Use ${item.label || item.name}`}
+                    aria-pressed={isActive}
                     title={item.label || item.name}
                     onClick={() => {
                       if (isBg) setBgTheme(item.bgType)
@@ -87,12 +88,12 @@ export default function CasualGamePage({ initialMode = null }) {
                       border: isActive ? `2px solid ${item.accent || '#fff'}` : '1px solid rgba(255,255,255,0.15)',
                       background: isActive ? `${item.accent || '#fff'}22` : 'transparent',
                       cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      fontSize: '1.1rem', lineHeight: 1,
+                      fontSize: '0.62rem', fontWeight: 700, lineHeight: 1,
                       boxShadow: isActive ? `0 0 8px ${item.accent || '#fff'}55` : 'none',
                       transition: 'all 0.15s ease',
                     }}
                   >
-                    {item.emoji}
+                    {item.shortLabel || (item.label || item.name || '?').slice(0, 2).toUpperCase()}
                   </button>
                 )
               })}
@@ -106,14 +107,13 @@ export default function CasualGamePage({ initialMode = null }) {
             style={{
               width: 36, height: 36, borderRadius: 10,
               background: favOpen ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.65)',
-              backdropFilter: 'blur(8px)',
               border: `1px solid ${favOpen ? 'rgba(255,255,255,0.3)' : 'rgba(255,255,255,0.12)'}`,
               cursor: 'pointer', fontSize: '1.1rem', display: 'flex',
               alignItems: 'center', justifyContent: 'center',
               transition: 'all 0.15s ease',
             }}
           >
-            🎨
+            Themes
           </button>
         </div>
       )}

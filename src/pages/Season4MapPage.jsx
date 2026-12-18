@@ -90,8 +90,8 @@ function LevelItem({ sector, level, levelIdx: _levelIdx, progress, sectorUnlocke
         width: '100%',
       }}
     >
-      <span style={{ fontSize: '1rem', flexShrink: 0 }}>
-        {completed ? '✦' : unlocked ? (level.isBoss ? '⚡' : '▶') : '🔒'}
+      <span style={{ fontSize: '0.62rem', color: completed ? sector.color : unlocked ? '#9ca3af' : '#666', flexShrink: 0 }}>
+        {completed ? 'Complete' : unlocked ? (level.isBoss ? 'Boss' : 'Play') : 'Locked'}
       </span>
       <div style={{ flex: 1 }}>
         <div style={{ fontSize: '0.78rem', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase' }}>
@@ -144,7 +144,6 @@ function SectorPanel({ sector, secIdx, progress, onSelectLevel, onClose }) {
         flexDirection: 'column',
         gap: 14,
         fontFamily: '"Courier New", monospace',
-        backdropFilter: 'blur(16px)',
       }}
     >
       {/* Sector header */}
@@ -196,7 +195,7 @@ function SectorPanel({ sector, secIdx, progress, onSelectLevel, onClose }) {
             letterSpacing: '0.1em',
           }}
         >
-          🔒 Complete the previous Sector to unlock
+          Complete the previous sector to unlock.
         </div>
       )}
 
@@ -400,7 +399,7 @@ export default function Season4MapPage() {
           textAlign: 'center',
         }}
       >
-        <div style={{ fontSize: '1.4rem', marginBottom: '1rem', color: '#666' }}>⚠️ SEASON 4 LOCKED</div>
+        <div style={{ fontSize: '1.1rem', marginBottom: '1rem', color: '#9ca3af' }}>Season 4 locked</div>
         <div>Beat Season 3: Absolute Overflow to unlock</div>
         <button
           onClick={() => { playBack(); navigate('/s3') }}
@@ -571,7 +570,7 @@ export default function Season4MapPage() {
                     fill={sector.color}
                     opacity="0.6"
                   >
-                    🔒
+                    L
                   </text>
                 )}
 
@@ -611,7 +610,6 @@ export default function Season4MapPage() {
               alignItems: 'center',
               justifyContent: 'center',
               padding: '2rem',
-              backdropFilter: 'blur(4px)',
             }}
           >
             {SEASON4_SECTORS.map((sector, idx) =>

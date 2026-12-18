@@ -175,8 +175,8 @@ function LevelItem({ epoch, level, levelIdx: _levelIdx, progress, epochUnlocked,
         width: '100%',
       }}
     >
-      <span style={{ fontSize: '1rem', flexShrink: 0 }}>
-        {completed ? '✦' : unlocked ? (level.isBoss ? '⚡' : '▶') : '🔒'}
+      <span style={{ fontSize: '0.62rem', color: completed ? epoch.color : unlocked ? '#9ca3af' : '#666', flexShrink: 0 }}>
+        {completed ? 'Complete' : unlocked ? (level.isBoss ? 'Boss' : 'Play') : 'Locked'}
       </span>
       <div style={{ flex: 1 }}>
         <div style={{ fontSize: '0.78rem', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase' }}>
@@ -216,7 +216,6 @@ function EpochPanel({ epoch, epIdx, progress, onSelectLevel, onClose }) {
         width: 'min(92vw, 360px)',
         display: 'flex', flexDirection: 'column', gap: 14,
         fontFamily: '"Courier New", monospace',
-        backdropFilter: 'blur(16px)',
       }}
     >
       {/* Epoch header */}
@@ -238,7 +237,7 @@ function EpochPanel({ epoch, epIdx, progress, onSelectLevel, onClose }) {
 
       {!epochUnlocked && (
         <div style={{ padding: '10px 12px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 8, fontSize: '0.66rem', color: '#555', letterSpacing: '0.1em' }}>
-          🔒 Complete the previous Epoch to unlock
+          Complete the previous epoch to unlock.
         </div>
       )}
 
@@ -423,8 +422,7 @@ export default function Season3MapPage() {
   if (!s3Unlocked) {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100dvh', background: '#03000a', color: '#ff3355', fontFamily: '"Courier New", monospace', gap: 20, padding: '2rem', textAlign: 'center' }}>
-        <div style={{ fontSize: '2.5rem', filter: 'drop-shadow(0 0 16px #ff0050)' }}>⛔</div>
-        <div style={{ fontSize: '1.1rem', fontWeight: 900, letterSpacing: '0.2em' }}>ACCESS DENIED</div>
+        <div style={{ fontSize: '1.1rem', fontWeight: 700 }}>Season 3 locked</div>
         <div style={{ fontSize: '0.72rem', color: '#888', lineHeight: 1.6, maxWidth: 340 }}>
           Season 3: Temporal Fracture is locked.<br />
           Defeat the 13th Constellation — <strong style={{ color: '#ff0000' }}>Ophiuchus</strong> — to unlock the fracture.
@@ -527,9 +525,9 @@ export default function Season3MapPage() {
       ))}
 
       {/* ── Header ────────────────────────────────────────────────────── */}
-      <div style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 10, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: 'max(12px, env(safe-area-inset-top, 12px)) 16px 10px', background: 'rgba(3,0,10,0.85)', backdropFilter: 'blur(12px)', borderBottom: '1px solid rgba(255,0,80,0.18)' }}>
+      <div style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 10, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: 'max(12px, env(safe-area-inset-top, 12px)) 16px 10px', background: 'rgba(3,0,10,0.85)', borderBottom: '1px solid rgba(255,0,80,0.18)' }}>
         <div>
-          <div style={{ fontSize: '0.46rem', color: '#ff3355', letterSpacing: '0.36em', textTransform: 'uppercase', marginBottom: 2, opacity: 0.8 }}>⚡ STORY MODE — SEASON 3</div>
+          <div style={{ fontSize: '0.58rem', color: '#ff3355', marginBottom: 2 }}>Story mode · Season 3</div>
           <motion.div
             style={{ fontSize: '1.05rem', fontWeight: 900, letterSpacing: '0.14em', color: '#fff', textShadow: '0 0 18px rgba(255,0,80,0.55), 0 0 4px rgba(0,255,255,0.3)', fontFamily: '"Courier New", monospace' }}
             animate={{ textShadow: titlePhase === 'glitch'
@@ -574,7 +572,7 @@ export default function Season3MapPage() {
             </motion.button>
           )}
           {s3Complete && (
-            <span style={{ fontSize: '0.5rem', color: '#ff0000', letterSpacing: '0.2em', border: '1px solid #ff000066', borderRadius: 4, padding: '2px 8px' }}>COMPLETE ✦</span>
+            <span style={{ fontSize: '0.58rem', color: '#ff0000', border: '1px solid #ff000066', borderRadius: 4, padding: '2px 8px' }}>Complete</span>
           )}
           <motion.button
             whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.92 }}
@@ -693,11 +691,11 @@ export default function Season3MapPage() {
                 />
                 {/* Completion star */}
                 {epochComplete && (
-                  <text x={epoch.mapX} y={epoch.mapY + 0.9} textAnchor="middle" dominantBaseline="middle" fontSize="3.2" fill="#000">✦</text>
+                  <text x={epoch.mapX} y={epoch.mapY + 0.9} textAnchor="middle" dominantBaseline="middle" fontSize="3.2" fill="#000">C</text>
                 )}
                 {/* Lock icon */}
                 {!epochUnlocked && (
-                  <text x={epoch.mapX} y={epoch.mapY + 0.7} textAnchor="middle" dominantBaseline="middle" fontSize="2.8" fill="#444">🔒</text>
+                  <text x={epoch.mapX} y={epoch.mapY + 0.7} textAnchor="middle" dominantBaseline="middle" fontSize="2.8" fill="#444">L</text>
                 )}
                 {/* Epoch number badge */}
                 {epochUnlocked && !epochComplete && (

@@ -74,7 +74,7 @@ function CustomImageModal({ coins, onConfirm, onClose, busy }) {
       initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.9, opacity: 0 }}
       style={{
         position: 'fixed', inset: 0, zIndex: 200,
-        background: 'rgba(0,0,0,0.82)', backdropFilter: 'blur(6px)',
+        background: 'rgba(0,0,0,0.82)',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
         padding: '1rem',
       }}
@@ -90,7 +90,7 @@ function CustomImageModal({ coins, onConfirm, onClose, busy }) {
       >
         {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div style={{ fontWeight: 900, fontSize: '0.88rem', letterSpacing: '0.2em', color: '#eab308' }}>🖼️ CUSTOM IMAGE</div>
+          <div style={{ fontWeight: 700, fontSize: '0.88rem', color: '#eab308' }}>Custom image</div>
           <button onClick={onClose} style={{ background: 'none', border: 'none', color: '#555', cursor: 'pointer', fontSize: '1rem' }}>✕</button>
         </div>
 
@@ -129,8 +129,7 @@ function CustomImageModal({ coins, onConfirm, onClose, busy }) {
             />
           ) : (
             <>
-              <div style={{ fontSize: '2rem', opacity: 0.5 }}>📂</div>
-              <div style={{ fontSize: '0.65rem', color: '#666', textAlign: 'center', letterSpacing: '0.1em' }}>
+              <div style={{ fontSize: '0.75rem', color: '#9ca3af', textAlign: 'center' }}>
                 Drop image / GIF here<br />or click to browse
               </div>
             </>
@@ -318,7 +317,7 @@ export default function ThemePage() {
                 >
                   {isFilled ? (
                     <>
-                      <span style={{ fontSize: '1.3rem', lineHeight: 1 }}>{item?.emoji || '?'}</span>
+                      <span style={{ fontSize: '0.72rem', fontWeight: 700, lineHeight: 1 }}>{item?.shortLabel || (item?.label || item?.name || '?').slice(0, 2).toUpperCase()}</span>
                       <span style={{ fontSize: '0.42rem', letterSpacing: '0.1em', color: item?.accent || '#aaa', textTransform: 'uppercase', maxWidth: 46, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item?.name || id}</span>
                     </>
                   ) : (
@@ -357,7 +356,7 @@ export default function ThemePage() {
                     isAssigning ? assignToSlot(t.id) : applyTheme(t.id)
                   }}
                   title={!isOwned && storeItem?.unlockCondition
-                    ? `🔒 ${storeItem.unlockCondition}${storeItem.price > 0 ? ` or ◆ ${storeItem.price}` : ''}`
+                    ? `${storeItem.unlockCondition}${storeItem.price > 0 ? ` or ◆ ${storeItem.price}` : ''}`
                     : undefined}
                   style={{
                     flex: '1 1 calc(25% - 8px)', minWidth: 70, height: 72, borderRadius: 10,
@@ -371,18 +370,18 @@ export default function ThemePage() {
                   }}
                 >
                   {!isOwned && (
-                    <div style={{ position: 'absolute', top: 4, right: 6, fontSize: '0.5rem', color: '#555' }}>🔒</div>
+                    <div style={{ position: 'absolute', top: 4, right: 6, fontSize: '0.48rem', color: '#777' }}>Locked</div>
                   )}
                   {isOwned && isActive && (
-                    <div style={{ position: 'absolute', top: 3, right: 5, fontSize: '0.42rem', letterSpacing: '0.15em', color: accent || '#fff', opacity: 0.8 }}>ON</div>
+                    <div style={{ position: 'absolute', top: 3, right: 5, fontSize: '0.42rem', color: accent || '#fff' }}>Active</div>
                   )}
-                  <span style={{ fontSize: '1.4rem', lineHeight: 1 }}>{t.emoji}</span>
-                  <span style={{ fontSize: '0.45rem', letterSpacing: '0.12em', color: isActive ? (accent || '#fff') : isOwned ? '#888' : '#444', textTransform: 'uppercase' }}>{t.label}</span>
+                  <span style={{ fontSize: '0.8rem', fontWeight: 700, lineHeight: 1 }}>{t.shortLabel}</span>
+                  <span style={{ fontSize: '0.52rem', color: isActive ? (accent || '#fff') : isOwned ? '#888' : '#444' }}>{t.label}</span>
                   {!isOwned && storeItem?.price > 0 && (
                     <span style={{ fontSize: '0.4rem', color: '#eab308', letterSpacing: '0.1em' }}>◆ {storeItem.price}</span>
                   )}
                   {!isOwned && storeItem?.storyUnlock && (
-                    <span style={{ fontSize: '0.38rem', color: '#a855f7', letterSpacing: '0.08em' }}>STORY</span>
+                    <span style={{ fontSize: '0.42rem', color: '#00d4ff' }}>Story</span>
                   )}
                 </motion.button>
               )
@@ -424,9 +423,9 @@ export default function ThemePage() {
                   }}
                 >
                   {!unlocked && (
-                    <div style={{ position: 'absolute', top: 4, right: 6, fontSize: '0.5rem', color: '#555' }}>🔒</div>
+                    <div style={{ position: 'absolute', top: 4, right: 6, fontSize: '0.48rem', color: '#777' }}>Locked</div>
                   )}
-                  <span style={{ fontSize: '1.3rem', lineHeight: 1 }}>{item.emoji}</span>
+                  <span style={{ fontSize: '0.8rem', fontWeight: 700, lineHeight: 1 }}>{(item.name || '?').slice(0, 2).toUpperCase()}</span>
                   <span style={{ fontSize: '0.42rem', letterSpacing: '0.1em', color: isActive ? item.accent : '#888', textTransform: 'uppercase', maxWidth: 62, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.name}</span>
                   {item.bgType === 'custom' && hasCustomImg && unlocked && (
                     <button
@@ -436,7 +435,7 @@ export default function ThemePage() {
                                background: 'rgba(234,179,8,0.10)', border: '1px solid #eab30866', color: '#eab308',
                                borderRadius: 6, padding: '2px 6px', cursor: 'pointer' }}
                     >
-                      ✎
+                      Edit
                     </button>
                   )}
                 </motion.button>

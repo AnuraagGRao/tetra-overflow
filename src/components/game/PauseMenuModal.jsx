@@ -28,7 +28,6 @@ export default function PauseMenuModal({
         alignItems: 'center',
         justifyContent: 'center',
         zIndex: 150,
-        backdropFilter: 'blur(8px)',
       }}
     >
       <motion.div
@@ -186,7 +185,7 @@ export default function PauseMenuModal({
                 letterSpacing: '0.08em',
               }}
             >
-              ⚙ SETTINGS
+              Settings
             </button>
           )}
 

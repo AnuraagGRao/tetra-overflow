@@ -166,7 +166,7 @@ function PlayerProfileModal({ uid, onClose, myUid, myDisplayName, friends }) {
         ) : (
           <>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: '1.2rem' }}>
-              <div style={{ width: 44, height: 44, borderRadius: '50%', background: 'linear-gradient(135deg,#00d4ff,#a855f7)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.2rem', fontWeight: 900, flexShrink: 0 }}>
+              <div style={{ width: 44, height: 44, borderRadius: '50%', background: '#00d4ff', color: '#071018', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.2rem', fontWeight: 900, flexShrink: 0 }}>
                 {name[0].toUpperCase()}
               </div>
               <div>
@@ -419,7 +419,7 @@ export default function StatsPage() {
               animate={{ opacity: 1, y: 0 }}
               style={{ display: 'flex', alignItems: 'center', gap: 14, background: '#10101c', border: '1px solid rgba(255,255,255,0.07)', borderRadius: 14, padding: '1.2rem' }}
             >
-              <div style={{ width: 52, height: 52, borderRadius: '50%', background: 'linear-gradient(135deg,#00d4ff,#a855f7)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.4rem', fontWeight: 900, flexShrink: 0 }}>
+              <div style={{ width: 52, height: 52, borderRadius: '50%', background: '#00d4ff', color: '#071018', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.4rem', fontWeight: 900, flexShrink: 0 }}>
                 {displayName[0].toUpperCase()}
               </div>
               <div>
@@ -710,7 +710,7 @@ export default function StatsPage() {
                       onMouseEnter={e => e.currentTarget.style.background = 'rgba(0,212,255,0.05)'}
                       onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
                     >
-                      <div style={{ width: 30, height: 30, borderRadius: '50%', background: 'linear-gradient(135deg,#00d4ff44,#a855f744)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.8rem', fontWeight: 700, flexShrink: 0 }}>
+                      <div style={{ width: 30, height: 30, borderRadius: '50%', background: 'rgba(0,212,255,0.16)', color: '#00d4ff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.8rem', fontWeight: 700, flexShrink: 0 }}>
                         {(f.displayName || '?')[0].toUpperCase()}
                       </div>
                       <div style={{ flex: 1, fontSize: '0.78rem', color: '#ddd', letterSpacing: '0.06em' }}>{f.displayName || `player_${f.uid?.slice(0, 5)}`}</div>

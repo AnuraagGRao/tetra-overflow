@@ -83,7 +83,6 @@ export default function Season6TowerPage() {
             border: '1px solid rgba(56, 189, 248, 0.35)',
             borderRadius: 12,
             padding: '20px 24px',
-            backdropFilter: 'blur(16px)',
             boxShadow: '0 12px 40px rgba(0,0,0,0.6), 0 0 24px rgba(56, 189, 248, 0.15)',
             display: 'flex',
             flexDirection: 'column',

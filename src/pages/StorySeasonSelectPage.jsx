@@ -36,7 +36,7 @@ export default function StorySeasonSelectPage() {
       <BackgroundCanvas bgType="stellar" />
       <div style={{ position: 'fixed', inset: 0, pointerEvents: 'none', backgroundImage: 'linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px)', backgroundSize: '32px 32px', maskImage: 'linear-gradient(to bottom, black, transparent 86%)' }} />
 
-      <header style={{ position: 'sticky', top: 0, zIndex: 20, display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center', gap: 12, minHeight: 58, padding: 'calc(10px + env(safe-area-inset-top, 0px)) clamp(14px, 4vw, 32px) 10px', borderBottom: '1px solid rgba(255,255,255,0.08)', background: 'rgba(5,6,10,0.84)', backdropFilter: 'blur(14px)' }}>
+      <header style={{ position: 'sticky', top: 0, zIndex: 20, display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center', gap: 12, minHeight: 58, padding: 'calc(10px + env(safe-area-inset-top, 0px)) clamp(14px, 4vw, 32px) 10px', borderBottom: '1px solid rgba(255,255,255,0.08)', background: 'rgba(5,6,10,0.84)',}}>
         <button onClick={() => navigate('/')} aria-label="Back to main menu" title="Main menu" style={{ justifySelf: 'start', width: 36, height: 36, display: 'grid', placeItems: 'center', border: '1px solid rgba(255,255,255,0.14)', borderRadius: 6, background: 'rgba(255,255,255,0.05)', color: '#ddd', cursor: 'pointer', font: 'inherit', fontSize: '1rem' }}>←</button>
         <div style={{ textAlign: 'center', minWidth: 0 }}>
           <div style={{ color: '#777', fontSize: '0.5rem', letterSpacing: '0.28em' }}>STORY ARCHIVE</div>

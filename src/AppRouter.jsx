@@ -65,20 +65,18 @@ function NowPlayingToast() {
           transition={{ duration: 0.35, ease: 'easeOut' }}
           style={{
             position: 'fixed', top: topOffset, left: 14, right: 14,
-            background: 'rgba(10,10,26,0.52)', backdropFilter: 'blur(14px)',
-            border: '1px solid rgba(255,255,255,0.10)', borderRadius: 14,
+            background: '#101218',
+            border: '1px solid rgba(255,255,255,0.14)', borderRadius: 8,
             padding: '10px 22px', zIndex: 9999, pointerEvents: 'none',
             display: 'flex', alignItems: 'center', gap: 10,
-            fontFamily: '"Courier New", monospace',
-            boxShadow: '0 4px 32px rgba(0,0,0,0.28)',
+            fontFamily: 'inherit',
             width: 'fit-content',
             maxWidth: 'min(560px, calc(100vw - 28px))',
           }}
         >
-          <span style={{ fontSize: '1.25rem', opacity: 0.85 }}>🎵</span>
           <div>
-            <div style={{ fontSize: '0.52rem', letterSpacing: '0.22em', color: 'rgba(200,210,255,0.55)', marginBottom: 3 }}>NOW PLAYING</div>
-            <div style={{ fontSize: '0.95rem', fontWeight: 700, color: 'rgba(226,232,240,0.88)', letterSpacing: '0.05em', maxWidth: 'min(470px, calc(100vw - 92px))', whiteSpace: 'normal', overflowWrap: 'anywhere', lineHeight: 1.2 }}>
+            <div style={{ fontSize: '0.72rem', color: '#9ca3af', marginBottom: 3 }}>Now playing</div>
+            <div style={{ fontSize: '0.95rem', fontWeight: 700, color: '#f3f4f6', maxWidth: 'min(470px, calc(100vw - 44px))', whiteSpace: 'normal', overflowWrap: 'anywhere', lineHeight: 1.2 }}>
               {toast.name}
             </div>
           </div>
@@ -91,8 +89,8 @@ function NowPlayingToast() {
 function AuthRoute({ children }) {
   const { user, loading } = useAuth()
   if (loading) return (
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100dvh', background: '#0a0a14', color: '#00d4ff', fontFamily: 'monospace', fontSize: '1rem', letterSpacing: '0.2em' }}>
-      LOADING…
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100dvh', background: '#0a0b12', color: '#00d4ff', fontSize: '1rem' }}>
+      Loading…
     </div>
   )
   if (!user) return <Navigate to="/auth" replace />
@@ -143,20 +141,17 @@ function OfflineBanner() {
     <div style={{
       position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 9998,
       padding: '8px 16px',
-      background: offline ? 'rgba(30,10,10,0.94)' : 'rgba(10,28,10,0.94)',
-      borderTop: `1px solid ${offline ? '#7f1d1d' : '#14532d'}`,
+      background: offline ? '#241516' : '#142018',
+      borderTop: `1px solid ${offline ? '#7f1d1d' : '#2f6b42'}`,
       display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
-      fontFamily: '"Courier New", monospace',
-      fontSize: '0.65rem', letterSpacing: '0.14em',
+      fontSize: '0.75rem',
       color: offline ? '#fca5a5' : '#86efac',
-      backdropFilter: 'blur(8px)',
       pointerEvents: 'none',
     }}>
-      <span>{offline ? '📡' : '✅'}</span>
       <span>
         {offline
-          ? 'OFFLINE — game continues; progress saves when you reconnect'
-          : 'BACK ONLINE — syncing…'}
+          ? 'You’re offline. The game continues and progress will save when you reconnect.'
+          : 'Back online. Syncing progress…'}
       </span>
     </div>
   )

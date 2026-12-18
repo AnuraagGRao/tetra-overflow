@@ -70,8 +70,8 @@ function ChapterPanel({ chapter, chIdx, progress, onSelectLevel }) {
                 fontFamily: 'inherit', textAlign: 'left', transition: 'all 0.15s',
               }}
             >
-              <span style={{ fontSize: isLandscape ? '0.85rem' : '1rem', flexShrink: 0 }}>
-                {completed ? '✦' : unlocked ? (lv.isBoss ? '⚡' : '▶') : '🔒'}
+              <span style={{ fontSize: isLandscape ? '0.58rem' : '0.62rem', color: completed ? chapter.color : unlocked ? '#9ca3af' : '#666', flexShrink: 0 }}>
+                {completed ? 'Complete' : unlocked ? (lv.isBoss ? 'Boss' : 'Play') : 'Locked'}
               </span>
               <div style={{ flex: 1 }}>
                 <div style={{ fontSize: isLandscape ? '0.7rem' : '0.78rem', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase' }}>{lv.title}</div>
@@ -327,14 +327,12 @@ export default function StoryMapPage() {
                   </motion.g>
                 ))}
 
-                <motion.path
+                <path
                   d={mapPoints.filter(p => p && typeof p.x === 'number' && typeof p.y === 'number').map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ') || 'M 0 0'}
                   stroke="rgba(255,255,255,0.1)"
                   strokeWidth="1"
                   fill="none"
                   strokeDasharray="2,2"
-                  animate={{ strokeDashoffset: [0, -12] }}
-                  transition={{ duration: 3.2, repeat: Infinity, ease: 'linear' }}
                 />
 
                 {visibleChapters.map((ch, i) => {
@@ -350,33 +348,29 @@ export default function StoryMapPage() {
                   const titleY = p.y + 8.5  // Below the node (8.5 units down in SVG coords)
                   const titleAnchor = 'middle'
                   return (
-                    <motion.g
+                    <g
                       key={ch.id}
                       onClick={() => { if (unlocked) { playZoomIn(); setSelected(i); setUserPan({ x: 0, y: 0 }) } }}
                       style={{ cursor: unlocked ? 'pointer' : 'not-allowed' }}
-                      animate={{ y: [0, -0.9, 0, 0.9, 0] }}
-                      transition={{ duration: 2.8 + (i % 4) * 0.5, repeat: Infinity, ease: 'easeInOut' }}
                     >
-                      {/* Always show a soft halo using chapter color; dimmer when locked */}
-                      <motion.circle
+                      <circle
                         cx={p.x}
                         cy={p.y}
                         r={isSelected ? 7.5 : 5.7}
                         fill="none"
                         stroke={ch.color}
                         strokeWidth="0.5"
-                        animate={{ opacity: unlocked || completed ? (isSelected ? [0.5, 0.9, 0.5] : [0.2, 0.45, 0.2]) : [0.06, 0.14, 0.06] }}
-                        transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
+                        opacity={unlocked || completed ? (isSelected ? 0.55 : 0.25) : 0.08}
                       />
 
                       <circle cx={p.x} cy={p.y} r={3.6} fill={unlocked ? (completed ? ch.color : `${ch.color}88`) : '#1a1a2e'} stroke={unlocked ? ch.color : `${ch.color}55`} strokeWidth="0.6" />
                       <text x={p.x} y={p.y + 1.2} textAnchor="middle" fontSize="3" fill={unlocked ? '#fff' : '#444'}>
-                        {completed ? '✦' : unlocked ? String(i + 1) : '🔒'}
+                        {completed ? 'C' : unlocked ? String(i + 1) : 'L'}
                       </text>
-                      <text x={titleX} y={titleY} textAnchor={titleAnchor} fontSize="4.2" fontWeight="700" fill={ch.color} opacity={unlocked ? 1 : 0.4} letterSpacing="0.5" dominantBaseline="middle" style={{ textShadow: '0 0 2px rgba(0,0,0,0.8)' }}>
+                      <text x={titleX} y={titleY} textAnchor={titleAnchor} fontSize="4.2" fontWeight="700" fill={ch.color} opacity={unlocked ? 1 : 0.4} letterSpacing="0.5" dominantBaseline="middle">
                         {ch.title}
                       </text>
-                    </motion.g>
+                    </g>
                   )
                 })}
               </svg>
@@ -386,18 +380,18 @@ export default function StoryMapPage() {
               {selected !== null && (
                 <motion.div
                   key="chapter-overlay"
-                  initial={{ opacity: 0, backdropFilter: 'blur(0px)' }}
-                  animate={{ opacity: 1, backdropFilter: 'blur(3px)' }}
-                  exit={{ opacity: 0, backdropFilter: 'blur(0px)' }}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
                   transition={{ duration: 0.24 }}
                   onClick={() => { playZoomOut(); setSelected(null) }}
                   style={{ position: 'absolute', inset: 0, background: 'rgba(4,6,18,0.46)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}
                 >
                   <motion.div
-                    initial={{ scale: 0.85, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    exit={{ scale: 0.92, opacity: 0 }}
-                    transition={{ type: 'spring', stiffness: 210, damping: 16 }}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.16 }}
                   >
                     <ChapterPanel
                       chapter={STORY_CHAPTERS[selected]}
@@ -419,7 +413,7 @@ export default function StoryMapPage() {
                   transition={{ duration: 0.22 }}
                   style={{ position: 'absolute', left: '50%', bottom: '1rem', transform: 'translateX(-50%)', fontSize: '0.7rem', color: '#59607d', letterSpacing: '0.12em', textAlign: 'center', margin: 0, padding: '0.5rem 0.8rem', background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.06)', borderRadius: 8 }}
                 >
-                  DRAG TO EXPLORE • TAP TO SELECT
+                  Drag to explore · tap to select
                 </motion.p>
               )}
             </AnimatePresence>
@@ -432,12 +426,10 @@ export default function StoryMapPage() {
               style={{ display: 'flex', justifyContent: 'center', padding: '0.5rem 1.4rem 0', flexShrink: 0 }}
             >
               <motion.button
-                whileHover={{ scale: 1.04 }}
-                whileTap={{ scale: 0.96 }}
                 onClick={() => { playZoomIn(); navigate('/s2') }}
                 style={{
-                  background: 'linear-gradient(135deg, rgba(168,85,247,0.15), rgba(0,212,255,0.1))',
-                  border: '1px solid rgba(168,85,247,0.5)',
+                  background: '#101218',
+                  border: '1px solid rgba(0,212,255,0.45)',
                   color: '#fff',
                   borderRadius: 10,
                   padding: '10px 28px',
@@ -446,15 +438,14 @@ export default function StoryMapPage() {
                   display: 'flex',
                   alignItems: 'center',
                   gap: 12,
-                  boxShadow: '0 0 24px rgba(168,85,247,0.2)',
                 }}
               >
-                <span style={{ fontSize: '1.4rem', filter: 'drop-shadow(0 0 8px #a855f7)' }}>⛎</span>
+                <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#00d4ff' }}>S2</span>
                 <div style={{ textAlign: 'left' }}>
-                  <div style={{ fontSize: '0.55rem', color: '#a855f7', letterSpacing: '0.28em', textTransform: 'uppercase', marginBottom: 2 }}>Season 2</div>
-                  <div style={{ fontSize: '0.82rem', fontWeight: 900, letterSpacing: '0.14em' }}>THE ZODIAC ARC</div>
+                  <div style={{ fontSize: '0.62rem', color: '#00d4ff', marginBottom: 2 }}>Season 2</div>
+                  <div style={{ fontSize: '0.82rem', fontWeight: 900 }}>The Zodiac Arc</div>
                 </div>
-                <span style={{ fontSize: '0.7rem', color: '#a855f7', marginLeft: 4 }}>→</span>
+                <span style={{ fontSize: '0.7rem', color: '#00d4ff', marginLeft: 4 }}>→</span>
               </motion.button>
             </motion.div>
           )}

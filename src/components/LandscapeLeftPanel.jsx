@@ -304,7 +304,7 @@ export default function LandscapeLeftPanel({
             flexShrink: 0,
           }}
         >
-          ⚡ {abilityLabel}
+          {abilityLabel}
         </motion.div>
       )}
 

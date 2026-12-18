@@ -14,7 +14,6 @@ export default function SettingsModal({ isOpen = false, config, onConfig, onClos
             inset: 0,
             zIndex: 250,
             background: 'rgba(0,0,0,0.85)',
-            backdropFilter: 'blur(10px)',
             display: 'flex',
             alignItems: 'flex-start',
             justifyContent: 'center',

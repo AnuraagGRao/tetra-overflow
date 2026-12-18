@@ -8,10 +8,9 @@ const BASE_URL = import.meta.env.BASE_URL || '/';
 const PREBUILD_APKS = [
   {
     buildType: 'release',
-    name: 'Production Release (Recommended)',
-    description: 'Full-screen TWA with Digital Asset Links verification. Best experience.',
+    name: 'Android app',
+    description: 'Full-screen Android app.',
     filename: 'tetra-overflow-ultra-release.apk',
-    icon: '🚀'
   }
 ];
 
@@ -22,26 +21,25 @@ export default function DownloadPage() {
   return (
     <div className="download-page">
       <div className="download-container">
-        <h1>📱 Download Tetra Overflow Ultra</h1>
+        <h1>Download Tetra Overflow Ultra</h1>
         
         <div className="download-intro">
-          <p>Get the native Android app (APK) for the best experience!</p>
+          <p>Download the Android app for a fullscreen experience.</p>
           {isAndroid && (
             <div className="android-notice">
-              ✅ Android device detected! You can install the APK directly.
+              Android detected. You can install the APK directly.
             </div>
           )}
         </div>
 
         {/* Pre-built Release APKs */}
         <div className="prebuilt-apks">
-          <h2>📥 Download APK</h2>
+          <h2>Download APK</h2>
           <p className="section-note">Choose your preferred version</p>
           <div className="apk-list">
             {PREBUILD_APKS.map((apk) => (
               <div key={apk.filename} className="apk-card prebuilt">
                 <div className="apk-info">
-                  <div className="apk-icon">{apk.icon}</div>
                   <div className="apk-details">
                     <h3>{apk.name}</h3>
                     <p className="apk-description">{apk.description}</p>
@@ -52,7 +50,7 @@ export default function DownloadPage() {
                   download={apk.filename}
                   className={`download-button ${apk.buildType}`}
                 >
-                  ⬇️ Download
+                  Download
                 </a>
               </div>
             ))}
@@ -67,30 +65,21 @@ export default function DownloadPage() {
             <li>Open the downloaded file on your Android device</li>
             <li>If prompted, enable "Install from Unknown Sources" in your device settings</li>
             <li>Follow the installation prompts</li>
-            <li>Launch Tetra Overflow Ultra from your app drawer!</li>
+            <li>Open Tetra Overflow Ultra from your app drawer.</li>
           </ol>
           
           <div className="security-note">
-            <strong>⚠️ Security Note:</strong> This APK is self-signed and not distributed through 
-            Google Play Store. Your device may show warnings during installation. This is normal 
+            <strong>Security note:</strong> This APK is self-signed and not distributed through
+            Google Play Store. Your device may show warnings during installation. This is expected
             for sideloaded apps.
           </div>
         </div>
 
-        {/* What's a TWA? */}
         <details className="twa-info">
-          <summary>What is a Trusted Web Activity (TWA)?</summary>
+          <summary>About the Android app</summary>
           <p>
-            This APK uses Google's Trusted Web Activity technology, which wraps the Progressive Web 
-            App in a native Android container. When installed, it:
+            The app opens Tetra Overflow Ultra in fullscreen without browser controls. Updates to the game are available without reinstalling.
           </p>
-          <ul>
-            <li>Appears as a native app in your app drawer</li>
-            <li>Runs in full-screen without browser UI</li>
-            <li>Has its own icon and splash screen</li>
-            <li>Can be updated by simply updating the web app</li>
-            <li>Uses less storage than a traditional native app</li>
-          </ul>
         </details>
 
         <div className="back-link">

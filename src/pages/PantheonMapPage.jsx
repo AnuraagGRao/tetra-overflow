@@ -24,7 +24,7 @@ function EncounterDialog({ boss, completed, onClose, onPlay }) {
           <div style={{ marginTop: 4, color: '#fff', fontSize: '1.15rem', fontWeight: 900, letterSpacing: '0.08em' }}>{boss.name.toUpperCase()}</div>
           <div style={{ marginTop: 2, color: '#777', fontSize: '0.64rem' }}>{boss.subtitle}</div>
         </div>
-        {completed && <div style={{ marginLeft: 'auto', color: boss.color, fontSize: '1.3rem' }}>✦</div>}
+        {completed && <div style={{ marginLeft: 'auto', color: boss.color, fontSize: '0.65rem' }}>Complete</div>}
       </div>
 
       <p style={{ margin: 0, paddingLeft: 10, borderLeft: `2px solid ${boss.color}66`, color: '#b8bbc4', fontSize: '0.7rem', fontStyle: 'italic', lineHeight: 1.65 }}>

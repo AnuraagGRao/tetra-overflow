@@ -263,7 +263,7 @@ export default function LandscapeRightPanel({
             transition: 'all 0.2s',
           }}
         >
-          ⚙ SETTINGS
+          Settings
         </motion.button>
 
         <motion.button
@@ -284,7 +284,7 @@ export default function LandscapeRightPanel({
             transition: 'all 0.2s',
           }}
         >
-          🔍 {Math.round(zoom * 100)}%
+          Zoom {Math.round(zoom * 100)}%
         </motion.button>
       </div>
     </div>

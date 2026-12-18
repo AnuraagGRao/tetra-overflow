@@ -195,7 +195,7 @@ export default function Season4LevelPage() {
           fontFamily: 'monospace',
         }}
       >
-        <div>🔒 LEVEL LOCKED</div>
+        <div>Level locked</div>
         <button
           type="button"
           onClick={handleBackToMap}
@@ -235,7 +235,7 @@ export default function Season4LevelPage() {
     return (
       <LevelResultModal
         type="complete"
-        title="✓ CLEARED"
+        title="Cleared"
         subtitle={`SECTOR ${sectorId?.toUpperCase()} › ${level?.title}`}
         message={level?.storyAfter}
         stats={{ score: game.state.score, level: game.state.level, linesThisLevel: game.linesThisLevel }}

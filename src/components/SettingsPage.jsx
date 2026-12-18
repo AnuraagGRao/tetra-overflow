@@ -86,7 +86,7 @@ export default function SettingsPage({ config, onConfig, onClose, onClearCache }
           <div className="settings-section-title">Controls</div>
 
           <div className="settings-row">
-            <span className="settings-label">DAS <span className="settings-val">{config.das}ms</span></span>
+            <span className="settings-label">Move repeat delay <span className="settings-val">{config.das}ms</span></span>
             <div className="settings-slider-wrap">
               <input
                 type="range" min="30" max="220" step="5"
@@ -98,7 +98,7 @@ export default function SettingsPage({ config, onConfig, onClose, onClearCache }
           </div>
 
           <div className="settings-row">
-            <span className="settings-label">ARR <span className="settings-val">{config.arr}ms</span></span>
+            <span className="settings-label">Move repeat interval <span className="settings-val">{config.arr}ms</span></span>
             <div className="settings-slider-wrap">
               <input
                 type="range" min="0" max="80" step="5"
@@ -110,7 +110,7 @@ export default function SettingsPage({ config, onConfig, onClose, onClearCache }
           </div>
 
           <div className="settings-row">
-            <span className="settings-label">Soft Drop (SDF) <span className="settings-val">{config.sdf >= 100 ? 'Instant (∞)' : `${config.sdf ?? 20}x`}</span></span>
+            <span className="settings-label">Soft drop speed <span className="settings-val">{config.sdf >= 100 ? 'Instant' : `${config.sdf ?? 20}×`}</span></span>
             <div className="settings-slider-wrap">
               <input
                 type="range" min="5" max="100" step="5"
@@ -148,12 +148,12 @@ export default function SettingsPage({ config, onConfig, onClose, onClearCache }
           <div className="settings-section-title">Touch Controls</div>
           <div className="touch-controls-grid">
             <div className="touch-ctrl-card">
-              <span className="touch-ctrl-icon">👆</span>
-              <span className="touch-ctrl-action">Tap</span>
-              <span className="touch-ctrl-desc">Rotate CW</span>
+              <span className="touch-ctrl-icon">Tap</span>
+              <span className="touch-ctrl-action">Rotate</span>
+              <span className="touch-ctrl-desc">Clockwise</span>
             </div>
             <div className="touch-ctrl-card touch-ctrl-card--accent">
-              <span className="touch-ctrl-icon">👆👆</span>
+              <span className="touch-ctrl-icon">Tap × 2</span>
               <span className="touch-ctrl-action">Two-Finger Tap</span>
               <span className="touch-ctrl-desc">Activate Zone</span>
             </div>
@@ -173,7 +173,7 @@ export default function SettingsPage({ config, onConfig, onClose, onClearCache }
               <span className="touch-ctrl-desc">Soft Drop</span>
             </div>
             <div className="touch-ctrl-card">
-              <span className="touch-ctrl-icon">⚡↓</span>
+              <span className="touch-ctrl-icon">↓ Fast</span>
               <span className="touch-ctrl-action">Fling Down</span>
               <span className="touch-ctrl-desc">Hard Drop</span>
             </div>
@@ -185,14 +185,14 @@ export default function SettingsPage({ config, onConfig, onClose, onClearCache }
           <div className="settings-section-title">Graphics</div>
           <div className="settings-row" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 8 }}>
             <span className="settings-label" style={{ fontSize: '0.68rem', color: '#888' }}>
-              Render Quality — HiDPI resolution, dynamic DPR, particle density & shadows
+              Graphics quality · Choose sharper visuals or longer battery life.
             </span>
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', fontSize: '0.62rem' }}>
               {[
-                { key: 'performance', label: 'Performance', desc: '1× res · Fast · Low battery' },
-                { key: 'balanced',    label: 'Balanced',    desc: '1.5× res · Crisp · Balanced' },
-                { key: 'quality',     label: 'Quality',     desc: '2× HiDPI · Retina/OLED sharp' },
-                { key: 'ultra',       label: 'Ultra',       desc: '3× 4K · Max detail & particles' },
+                { key: 'performance', label: 'Battery saver', desc: 'Fastest · Uses less power' },
+                { key: 'balanced',    label: 'Balanced',      desc: 'Default detail' },
+                { key: 'quality',     label: 'High detail',   desc: 'Sharper image' },
+                { key: 'ultra',       label: 'Maximum',       desc: 'Most detail · Uses more power' },
               ].map(({ key, label, desc }) => (
                 <div key={key} style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                   <button
@@ -233,7 +233,7 @@ export default function SettingsPage({ config, onConfig, onClose, onClearCache }
           </div>
 
           <div className="settings-row">
-            <span className="settings-label">Synesthesia Beat Pulse & Glow</span>
+            <span className="settings-label">Music-reactive visuals</span>
             <button
               type="button"
               className={`settings-toggle${(config.synesthesiaEnabled ?? true) ? ' on' : ''}`}
@@ -250,7 +250,7 @@ export default function SettingsPage({ config, onConfig, onClose, onClearCache }
             <div className="settings-section-title">Update</div>
             <div className="settings-row" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 8 }}>
               <span className="settings-label" style={{ fontSize: '0.68rem', color: '#888' }}>
-                If updates look stale, run a hard reset (cache, storage, cookies) and reload.
+                If the game is not updating, clear saved game data and reload.
               </span>
               <button
                 type="button"
@@ -258,7 +258,7 @@ export default function SettingsPage({ config, onConfig, onClose, onClearCache }
                 onClick={() => onClearCache?.()}
                 style={{ marginTop: 0, width: '100%' }}
               >
-                Hard Reset + Reload
+                Clear data and reload
               </button>
             </div>
           </div>

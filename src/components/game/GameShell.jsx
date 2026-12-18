@@ -112,7 +112,6 @@ export default function GameShell({
             fontSize: '0.85rem',
             letterSpacing: '0.1em',
             flexShrink: 0,
-            backdropFilter: 'blur(8px)',
             gap: 8,
             flexWrap: 'nowrap',
             minHeight: hudSizing.hudMinHeight || 38,
@@ -193,7 +192,7 @@ export default function GameShell({
                 fontWeight: 700,
               }}
             >
-              🎮
+              Controls
             </button>
 
             <button
@@ -269,7 +268,6 @@ export default function GameShell({
             alignItems: 'stretch',
             gap: 0,
             background: 'rgba(0,0,0,0.55)',
-            backdropFilter: 'blur(6px)',
             borderBottom: `1px solid ${accentColor}33`,
             width: '100%',
             flexShrink: 0,
